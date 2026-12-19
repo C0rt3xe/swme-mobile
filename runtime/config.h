@@ -1,0 +1,2 @@
+#define CONFIG_VERSION "2026-06-04"
+#define _GNU_SOURCE 1

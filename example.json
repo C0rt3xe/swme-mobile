@@ -1,0 +1,348 @@
+{
+  "bpm": 120,
+  "gridOffset": 0,
+  "noteTravelTime": 1000,
+  "notes": [
+    {
+      "type": "UP",
+      "time": 0.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 1
+    },
+    {
+      "type": "DOWN",
+      "time": 1.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 1.75
+    },
+    {
+      "type": "LEFT",
+      "time": 2
+    },
+    {
+      "type": "REVERSE",
+      "time": 2
+    },
+    {
+      "type": "UP_LEFT",
+      "time": 2.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 2.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 3
+    },
+    {
+      "type": "UP",
+      "time": 3.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 3.75
+    },
+    {
+      "type": "DOWN",
+      "time": 4
+    },
+    {
+      "type": "REVERSE_BACK",
+      "time": 4
+    },
+    {
+      "type": "DOWN_LEFT",
+      "time": 4.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 5
+    },
+    {
+      "type": "LEFT",
+      "time": 5.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 5.75
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 6
+    },
+    {
+      "type": "UP",
+      "time": 6.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 6.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 7
+    },
+    {
+      "type": "DOWN",
+      "time": 7.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 7.75
+    },
+    {
+      "type": "UP_LEFT",
+      "time": 8
+    },
+    {
+      "type": "UP",
+      "time": 8.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 9
+    },
+    {
+      "type": "DOWN",
+      "time": 9.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 9.75
+    },
+    {
+      "type": "LEFT",
+      "time": 10
+    },
+    {
+      "type": "REVERSE",
+      "time": 10
+    },
+    {
+      "type": "UP_LEFT",
+      "time": 10.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 10.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 11
+    },
+    {
+      "type": "UP",
+      "time": 11.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 11.75
+    },
+    {
+      "type": "DOWN",
+      "time": 12
+    },
+    {
+      "type": "REVERSE_BACK",
+      "time": 12
+    },
+    {
+      "type": "DOWN_LEFT",
+      "time": 12.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 13
+    },
+    {
+      "type": "LEFT",
+      "time": 13.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 13.75
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 14
+    },
+    {
+      "type": "UP",
+      "time": 14.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 14.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 15
+    },
+    {
+      "type": "DOWN",
+      "time": 15.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 15.75
+    },
+    {
+      "type": "UP_LEFT",
+      "time": 16
+    },
+    {
+      "type": "UP",
+      "time": 16.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 17
+    },
+    {
+      "type": "DOWN",
+      "time": 17.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 17.75
+    },
+    {
+      "type": "LEFT",
+      "time": 18
+    },
+    {
+      "type": "REVERSE",
+      "time": 18
+    },
+    {
+      "type": "UP_LEFT",
+      "time": 18.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 18.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 19
+    },
+    {
+      "type": "UP",
+      "time": 19.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 19.75
+    },
+    {
+      "type": "DOWN",
+      "time": 20
+    },
+    {
+      "type": "REVERSE_BACK",
+      "time": 20
+    },
+    {
+      "type": "DOWN_LEFT",
+      "time": 20.5
+    },
+    {
+      "type": "RIGHT",
+      "time": 21
+    },
+    {
+      "type": "LEFT",
+      "time": 21.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 21.75
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 22
+    },
+    {
+      "type": "UP",
+      "time": 22.5
+    },
+    {
+      "type": "DOWN_RIGHT",
+      "time": 22.5
+    },
+    {
+      "type": "UP_RIGHT",
+      "time": 23
+    }
+  ],
+  "events": [
+    {
+      "type": "FLASH",
+      "time": 1.25
+    },
+    {
+      "type": "FX_WAVE",
+      "time": 2,
+      "duration": 1.5
+    },
+    {
+      "type": "TEXT",
+      "text": "Polar Orbit",
+      "color": "#aceeff",
+      "time": 4.5,
+      "duration": 1.5
+    },
+    {
+      "type": "FX_RGB_SPLIT",
+      "time": 5.25,
+      "duration": 0.75
+    },
+    {
+      "type": "FLASH",
+      "time": 9.25
+    },
+    {
+      "type": "FX_WAVE",
+      "time": 10,
+      "duration": 1.5
+    },
+    {
+      "type": "TEXT",
+      "text": "Polar Orbit",
+      "color": "#aceeff",
+      "time": 12.5,
+      "duration": 1.5
+    },
+    {
+      "type": "FX_RGB_SPLIT",
+      "time": 13.25,
+      "duration": 0.75
+    },
+    {
+      "type": "FLASH",
+      "time": 17.25
+    },
+    {
+      "type": "FX_WAVE",
+      "time": 18,
+      "duration": 1.5
+    },
+    {
+      "type": "TEXT",
+      "text": "Polar Orbit",
+      "color": "#aceeff",
+      "time": 20.5,
+      "duration": 1.5
+    },
+    {
+      "type": "FX_RGB_SPLIT",
+      "time": 21.25,
+      "duration": 0.75
+    }
+  ]
+}

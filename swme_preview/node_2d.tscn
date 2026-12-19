@@ -1,0 +1,930 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://swme_preview/chart_manager.gd" id="1_0e48y"]
+[ext_resource type="Shader" path="res://swme_preview/node_2d.gdshader" id="1_q6r6c"]
+[ext_resource type="PackedScene" path="res://swme_preview/note.tscn" id="2_epypp"]
+[ext_resource type="PackedScene" path="res://swme_preview/ignat_mascot.tscn" id="ignat_mascot"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/stop.res" id="2_hqns4"]
+[ext_resource type="Shader" path="res://swme_preview/node_2dcard.gdshader" id="2_rj586"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/Swipetava Gameplay Assets/SW_StrelkiArea_001.res" id="3_ei405"]
+[ext_resource type="Script" path="res://swme_preview/gesture_area.gd" id="3_epypp"]
+[ext_resource type="Script" path="res://swme_preview/ramka.gd" id="4_4d7sh"]
+[ext_resource type="FontFile" path="res://swme_preview/shrift/OFONT.RU_ETUDE NOIRE.TTF" id="8_ta5nu"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/Swipetava Gameplay Assets/SW_SwipeArea_001.res" id="9_nr8wp"]
+[ext_resource type="Script" path="res://swme_preview/tocha.gd" id="11_x0ka3"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_ComboWindow_001.res" id="12_0h7mo"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_HitLineBase_001.res" id="13_flf07"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_DetailedComboWindow_001.res" id="13_nr8wp"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_ScoreWindow_001.res" id="14_nr8wp"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_HitLineCombos_001.res" id="15_d2bti"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/SW_HitLineCursor_01_001.png" id="18_k73cj"]
+[ext_resource type="Script" path="res://swme_preview/background_dim.gd" id="20_bgdim"]
+[ext_resource type="Script" path="res://swme_preview/background_beat_pulse.gd" id="20_bgpulse"]
+[ext_resource type="Script" path="res://swme_preview/camera_bob.gd" id="21_camerabob"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/menu/SW_PauseBtn_001.res" id="22_ei405"]
+[ext_resource type="Script" path="res://swme_preview/hud_bob_follow.gd" id="22_hudbob"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/menu/SW_LargeBtn_001.res" id="23_e8dv2"]
+[ext_resource type="Script" path="res://swme_preview/field_mirror.gd" id="23_fieldmirror"]
+[ext_resource type="Script" path="res://swme_preview/fx_controller.gd" id="32_fxctl"]
+[ext_resource type="Shader" path="res://swme_preview/fx_bw.gdshader" id="33_fxbw"]
+[ext_resource type="Shader" path="res://swme_preview/fx_pixelate.gdshader" id="34_fxpix"]
+[ext_resource type="Shader" path="res://swme_preview/fx_old_tv.gdshader" id="35_fxtv"]
+[ext_resource type="Shader" path="res://swme_preview/fx_invert.gdshader" id="36_fxinv"]
+[ext_resource type="Shader" path="res://swme_preview/fx_glitch.gdshader" id="37_fxglitch"]
+[ext_resource type="Shader" path="res://swme_preview/fx_zoom_blur.gdshader" id="38_fxzoom"]
+[ext_resource type="Shader" path="res://swme_preview/fx_wave.gdshader" id="39_fxwave"]
+[ext_resource type="Shader" path="res://swme_preview/fx_posterize.gdshader" id="40_fxposter"]
+[ext_resource type="Shader" path="res://swme_preview/fx_duotone.gdshader" id="41_fxduo"]
+[ext_resource type="Shader" path="res://swme_preview/fx_halftone.gdshader" id="42_fxhalf"]
+[ext_resource type="Shader" path="res://swme_preview/fx_rgb_split.gdshader" id="43_fxrgb"]
+[ext_resource type="Shader" path="res://swme_preview/fx_ending.gdshader" id="44_fxending"]
+[ext_resource type="Shader" path="res://swme_preview/fx_ash_wind.gdshader" id="45_fxash"]
+[ext_resource type="Shader" path="res://swme_preview/fx_aqua.gdshader" id="46_fxaqua"]
+[ext_resource type="Shader" path="res://swme_preview/fx_dread.gdshader" id="47_fxdread"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4atk7"]
+size = Vector2(278, 355)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0hol4"]
+resource_local_to_scene = true
+shader = ExtResource("1_q6r6c")
+shader_parameter/color_deep = Color(0.01, 0.05, 0.2, 1)
+shader_parameter/color_mid = Color(0.08, 0.5, 0.7, 1)
+shader_parameter/color_top = Color(0.12, 0.56, 0.85, 1)
+shader_parameter/highlight_color = Color(1, 1, 1, 0.5)
+shader_parameter/speed = 0.4
+shader_parameter/wave_complexity = 5.0
+shader_parameter/vignette_strength = 0.35
+shader_parameter/ray_color = Color(0.8, 1, 1, 1)
+shader_parameter/ray_strength = 0.25
+shader_parameter/quality = 3
+shader_parameter/beat_pulse = 0.0
+shader_parameter/phase_wave_a = 0.0
+shader_parameter/phase_wave_b = 0.0
+shader_parameter/phase_wave_c = 0.0
+shader_parameter/phase_wave_d = 0.0
+shader_parameter/phase_wave_e = 0.0
+shader_parameter/phase_ray = 0.0
+shader_parameter/phase_caustic = 0.0
+shader_parameter/caustic_strength = 0.18
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdubu"]
+resource_local_to_scene = true
+shader = ExtResource("2_rj586")
+shader_parameter/tilt = Vector2(0, 0)
+shader_parameter/strength = 0.12
+shader_parameter/sheen_strength = 0.25
+
+[sub_resource type="LabelSettings" id="LabelSettings_njn63"]
+font = ExtResource("8_ta5nu")
+font_size = 73
+
+[sub_resource type="LabelSettings" id="LabelSettings_flf07"]
+font = ExtResource("8_ta5nu")
+font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_k73cj"]
+font = ExtResource("8_ta5nu")
+font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_fs4d3"]
+font = ExtResource("8_ta5nu")
+font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_7vxoj"]
+font = ExtResource("8_ta5nu")
+font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_ei405"]
+font = ExtResource("8_ta5nu")
+font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_e8dv2"]
+font = ExtResource("8_ta5nu")
+font_size = 50
+
+[sub_resource type="LabelSettings" id="LabelSettings_03uuv"]
+font = ExtResource("8_ta5nu")
+font_size = 46
+
+[sub_resource type="LabelSettings" id="LabelSettings_d1iuw"]
+font = ExtResource("8_ta5nu")
+font_size = 66
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxbw"]
+resource_local_to_scene = true
+shader = ExtResource("33_fxbw")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxpix"]
+resource_local_to_scene = true
+shader = ExtResource("34_fxpix")
+shader_parameter/intensity = 0.0
+shader_parameter/max_pixel_size = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxtv"]
+resource_local_to_scene = true
+shader = ExtResource("35_fxtv")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/scanline_count = 160.0
+shader_parameter/aberration_px = 2.0
+shader_parameter/noise_strength = 0.18
+shader_parameter/vignette_strength = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxinv"]
+resource_local_to_scene = true
+shader = ExtResource("36_fxinv")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxglitch"]
+resource_local_to_scene = true
+shader = ExtResource("37_fxglitch")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/band_count = 24.0
+shader_parameter/max_shift_px = 46.0
+shader_parameter/aberration_px = 3.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxzoom"]
+resource_local_to_scene = true
+shader = ExtResource("38_fxzoom")
+shader_parameter/intensity = 0.0
+shader_parameter/max_strength = 0.06
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxwave"]
+resource_local_to_scene = true
+shader = ExtResource("39_fxwave")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/amplitude_px = 12.0
+shader_parameter/frequency = 9.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxposter"]
+resource_local_to_scene = true
+shader = ExtResource("40_fxposter")
+shader_parameter/intensity = 0.0
+shader_parameter/min_levels = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxduo"]
+resource_local_to_scene = true
+shader = ExtResource("41_fxduo")
+shader_parameter/intensity = 0.0
+shader_parameter/color_dark = Color(0.09, 0.04, 0.28, 1)
+shader_parameter/color_light = Color(1, 0.85, 0.45, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxhalf"]
+resource_local_to_scene = true
+shader = ExtResource("42_fxhalf")
+shader_parameter/intensity = 0.0
+shader_parameter/cell_px = 10.0
+shader_parameter/dot_strength = 0.7
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxrgb"]
+resource_local_to_scene = true
+shader = ExtResource("43_fxrgb")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_beat = 0.0
+shader_parameter/split_px = 2.0
+shader_parameter/beat_split_px = 9.0
+shader_parameter/edge_boost = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxending"]
+resource_local_to_scene = true
+shader = ExtResource("44_fxending")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/bar_height = 0.1
+shader_parameter/bar_opacity = 0.75
+shader_parameter/weave_px = 1.5
+shader_parameter/grain_strength = 0.09
+shader_parameter/warmth = 0.45
+shader_parameter/vignette_strength = 0.5
+shader_parameter/streak_strength = 0.55
+shader_parameter/streak_tint = Color(0.35, 0.6, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxash"]
+resource_local_to_scene = true
+shader = ExtResource("45_fxash")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/ash_amount = 1.0
+shader_parameter/ash_color = Color(0.82, 0.76, 0.68, 1)
+shader_parameter/ash_streak = 5.0
+shader_parameter/shimmer_px = 2.5
+shader_parameter/desaturate = 0.65
+shader_parameter/vignette_strength = 0.55
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxdread"]
+resource_local_to_scene = true
+shader = ExtResource("47_fxdread")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_phase = 0.0
+shader_parameter/dread_reach = 0.18
+shader_parameter/dread_churn = 0.7
+shader_parameter/dread_breath = 0.22
+shader_parameter/dread_bite = 0.55
+shader_parameter/shadow_color = Color(0.015, 0.012, 0.03, 1)
+shader_parameter/shadow_desaturate = 0.7
+shader_parameter/grain_amount = 0.035
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxaqua"]
+resource_local_to_scene = true
+shader = ExtResource("46_fxaqua")
+shader_parameter/intensity = 0.0
+shader_parameter/fx_beat = 0.0
+shader_parameter/drop_cells = 12.0
+shader_parameter/refraction = 0.45
+shader_parameter/bulge = 0.3
+shader_parameter/beat_swell = 0.35
+shader_parameter/gloss = 1.0
+shader_parameter/aqua_tint = 0.5
+shader_parameter/aqua_color = Color(0.45, 0.95, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_c8vyn"]
+font = ExtResource("8_ta5nu")
+font_size = 145
+
+[node name="Node2D" type="Node2D" unique_id=1742494017]
+
+[node name="CameraBob" type="Camera2D" parent="." unique_id=888000001]
+script = ExtResource("21_camerabob")
+push_follow_paths = Array[NodePath]([NodePath("../CanvasLayer/CenterAnchor"), NodePath("../CanvasLayer/ScoreLabel"), NodePath("../CanvasLayer/BottomLeftAnchor/SwScoreWindow001")])
+push_tilt_path = NodePath("../Conveyor")
+push_tilt_pivot_path = NodePath("../Conveyor/TargetZone")
+
+[node name="Conveyor" type="Node2D" parent="." unique_id=178716313]
+script = ExtResource("23_fieldmirror")
+spawn_point_path = NodePath("SpawnPoint")
+target_zone_path = NodePath("TargetZone")
+palc_path = NodePath("Palc")
+beat_indicator_path = NodePath("../Sprite2D")
+
+[node name="ColorRect" type="ColorRect" parent="Conveyor" unique_id=1966741253]
+offset_left = -1114.0
+offset_top = 56.0
+offset_right = -1021.0
+offset_bottom = 751.0
+color = Color(0.23529412, 0.6509804, 1, 1)
+
+[node name="ColorRect" type="ColorRect" parent="Conveyor/ColorRect" unique_id=1054381191]
+layout_mode = 0
+offset_left = 2.0
+offset_top = -10.0
+offset_right = 136.0
+offset_bottom = 386.0
+color = Color(0.03137255, 0, 0, 1)
+
+[node name="ColorRect" type="ColorRect" parent="Conveyor/ColorRect/ColorRect" unique_id=712771095]
+layout_mode = 0
+offset_left = 130.0
+offset_top = -1.0
+offset_right = 227.0
+offset_bottom = 395.0
+color = Color(0.16101626, 0.18565387, 0.9999998, 1)
+
+[node name="ColorRect" type="ColorRect" parent="Conveyor/ColorRect/ColorRect/ColorRect" unique_id=417019909]
+layout_mode = 0
+offset_left = 97.0
+offset_right = 189.0
+offset_bottom = 396.0
+color = Color(0.9052236, 0.00039857076, 0.00021822483, 1)
+
+[node name="SpawnPoint" type="Marker2D" parent="Conveyor" unique_id=720813432]
+position = Vector2(1068, 465.5)
+
+[node name="TargetZone" type="Area2D" parent="Conveyor" unique_id=1170002831]
+position = Vector2(137, 465.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Conveyor/TargetZone" unique_id=11070080]
+shape = SubResource("RectangleShape2D_4atk7")
+
+[node name="NoteContainer" type="Node2D" parent="Conveyor" unique_id=552872789]
+
+[node name="Palc" type="Sprite2D" parent="Conveyor" groups=["ui_tint"] unique_id=422514073]
+position = Vector2(1225.198, 464.67752)
+scale = Vector2(0.74344736, 0.74344736)
+texture = ExtResource("3_ei405")
+
+[node name="Sprite2D" type="Sprite2D" parent="." groups=["ui_tint"] unique_id=50425996]
+position = Vector2(137, 465.50003)
+scale = Vector2(0.11209679, 0.14314517)
+texture = ExtResource("2_hqns4")
+script = ExtResource("11_x0ka3")
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=13382532]
+
+[node name="ChartManager" type="Node2D" parent="." unique_id=951167964]
+script = ExtResource("1_0e48y")
+note_scene = ExtResource("2_epypp")
+spawn_point_path = NodePath("../Conveyor/SpawnPoint")
+target_zone_path = NodePath("../Conveyor/TargetZone")
+note_container_path = NodePath("../Conveyor/NoteContainer")
+music_player_path = NodePath("../MusicPlayer")
+gesture_area_path = NodePath("../CanvasLayer/GestureArea")
+score_label_path = NodePath("../CanvasLayer/ScoreLabel")
+combo_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/ComboLabel")
+judgment_label_path = NodePath("../CanvasLayer/top")
+mascot_path = NodePath("../CanvasLayer/CenterAnchor/Ignat")
+camera_bob_path = NodePath("../CameraBob")
+field_mirror_path = NodePath("../Conveyor")
+fx_controller_path = NodePath("../FxLayer")
+background_shader_rect_path = NodePath("../BackgroundLayer/BgScale/BgViewport/ColorRect")
+background_scale_container_path = NodePath("../BackgroundLayer/BgScale")
+boot_warmup_cover_path = NodePath("../BootWarmupLayer/BootWarmupCover")
+debug_error_label_path = NodePath("../BootWarmupLayer/DebugErrorLabel")
+perfect_count_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/TopRightAnchor/perfect_count_label_path")
+great_count_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/TopRightAnchor/great_count_label_path")
+good_count_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/TopRightAnchor/good_count_label_path")
+ok_count_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/TopRightAnchor/ok_count_label_path")
+miss_count_label_path = NodePath("../CanvasLayer/JudgmentHudBobGroup/TopRightAnchor/miss_count_label_path")
+ring_pulse_frame_path = NodePath("../CanvasLayer/CenterAnchor/Ramka")
+ring_pulse_beat_frame_path = NodePath("../Sprite2D")
+accuracy_bar_path = NodePath("../CanvasLayer/CenterAnchor/tocnost")
+accuracy_indicator_path = NodePath("../CanvasLayer/CenterAnchor/ukazatel")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=999000002]
+layer = -1
+
+[node name="BgScale" type="SubViewportContainer" parent="BackgroundLayer" unique_id=999000061]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="BgViewport" type="SubViewport" parent="BackgroundLayer/BgScale" unique_id=999000062]
+handle_input_locally = false
+size = Vector2i(1096, 1936)
+render_target_update_mode = 4
+
+[node name="ColorRect" type="ColorRect" parent="BackgroundLayer/BgScale/BgViewport" unique_id=1256995925]
+material = SubResource("ShaderMaterial_0hol4")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("20_bgpulse")
+
+[node name="BackgroundDim" type="ColorRect" parent="BackgroundLayer" unique_id=999000060]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+script = ExtResource("20_bgdim")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=311041592]
+
+[node name="GestureArea" type="Control" parent="CanvasLayer" unique_id=375156794]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -481.3
+offset_top = -1048.3
+offset_right = 485.3
+offset_bottom = -156.7
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("3_epypp")
+trail_color = Color(1, 1, 1, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="BottomLeftAnchor" type="Control" parent="CanvasLayer" unique_id=999000005]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="SwScoreWindow001" type="Sprite2D" parent="CanvasLayer/BottomLeftAnchor" groups=["ui_tint"] unique_id=1839018496]
+position = Vector2(260.81888, -82.84387)
+scale = Vector2(0.49789062, 0.4978908)
+texture = ExtResource("14_nr8wp")
+
+[node name="CenterAnchor" type="Control" parent="CanvasLayer" unique_id=999000006]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Ramka" type="Sprite2D" parent="CanvasLayer/CenterAnchor" groups=["ui_tint"] unique_id=1657412890]
+material = SubResource("ShaderMaterial_kdubu")
+position = Vector2(8, -603.0002)
+scale = Vector2(1.0128889, 0.9129664)
+texture = ExtResource("9_nr8wp")
+script = ExtResource("4_4d7sh")
+
+[node name="tocnost" type="Sprite2D" parent="CanvasLayer/CenterAnchor" unique_id=1529487075]
+z_index = -1
+position = Vector2(16, -1101)
+scale = Vector2(0.6470584, 0.6470584)
+texture = ExtResource("15_d2bti")
+
+[node name="Ignat" parent="CanvasLayer/CenterAnchor" instance=ExtResource("ignat_mascot")]
+
+[node name="SwHitLineBase001" type="Sprite2D" parent="CanvasLayer/CenterAnchor/tocnost" groups=["ui_tint"] unique_id=1010495979]
+position = Vector2(-1, 48.908936)
+texture = ExtResource("13_flf07")
+
+[node name="ukazatel" type="Sprite2D" parent="CanvasLayer/CenterAnchor" groups=["ui_tint"] unique_id=171126647]
+z_index = 1
+position = Vector2(7, -1090.0002)
+scale = Vector2(0.44029856, 0.3512982)
+texture = ExtResource("18_k73cj")
+
+[node name="ScoreLabel" type="Label" parent="CanvasLayer" groups=["ui_tint"] unique_id=1534789452]
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -116.0
+offset_right = 454.0
+offset_bottom = -28.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 46
+text = "9999999"
+label_settings = SubResource("LabelSettings_njn63")
+metadata/_edit_use_anchors_ = true
+
+[node name="JudgmentHudBobGroup" type="Control" parent="CanvasLayer" unique_id=889000001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(546, 156)
+mouse_filter = 2
+script = ExtResource("22_hudbob")
+camera_bob_path = NodePath("../../CameraBob")
+metadata/_edit_use_anchors_ = true
+
+[node name="TopRightAnchor" type="Control" parent="CanvasLayer/JudgmentHudBobGroup" unique_id=889000002]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="SwDetailedComboWindow001" type="Sprite2D" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=1576146842]
+position = Vector2(-420, 117.00001)
+scale = Vector2(0.521978, 0.521978)
+texture = ExtResource("13_nr8wp")
+
+[node name="perfect_count_label_path" type="Label" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=2075134085]
+layout_mode = 0
+offset_left = -781.0
+offset_top = 154.0
+offset_right = -656.0
+offset_bottom = 191.0
+text = "1"
+label_settings = SubResource("LabelSettings_flf07")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="great_count_label_path" type="Label" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=1724189364]
+layout_mode = 0
+offset_left = -616.0
+offset_top = 154.0
+offset_right = -517.0
+offset_bottom = 191.0
+text = "1"
+label_settings = SubResource("LabelSettings_k73cj")
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="good_count_label_path" type="Label" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=458561646]
+layout_mode = 0
+offset_left = -456.0
+offset_top = 154.0
+offset_right = -370.0
+offset_bottom = 191.0
+text = "1"
+label_settings = SubResource("LabelSettings_fs4d3")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="ok_count_label_path" type="Label" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=478813255]
+layout_mode = 0
+offset_left = -324.0
+offset_top = 154.0
+offset_right = -199.0
+offset_bottom = 191.0
+text = "1"
+label_settings = SubResource("LabelSettings_7vxoj")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="miss_count_label_path" type="Label" parent="CanvasLayer/JudgmentHudBobGroup/TopRightAnchor" groups=["ui_tint"] unique_id=1752812213]
+layout_mode = 0
+offset_left = -152.0
+offset_top = 154.0
+offset_right = -8.0
+offset_bottom = 191.0
+text = "1"
+label_settings = SubResource("LabelSettings_ei405")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="SwComboWindow001" type="Sprite2D" parent="CanvasLayer/JudgmentHudBobGroup" groups=["ui_tint"] unique_id=584659538]
+z_index = -1
+position = Vector2(179, 115)
+scale = Vector2(0.18489797, 0.18489796)
+texture = ExtResource("12_0h7mo")
+
+[node name="ComboLabel" type="Label" parent="CanvasLayer/JudgmentHudBobGroup" groups=["ui_tint"] unique_id=1659296321]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 122.0
+offset_right = 188.0
+offset_bottom = 173.0
+theme_override_font_sizes/font_size = 46
+text = "3"
+label_settings = SubResource("LabelSettings_e8dv2")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="combo" type="Label" parent="CanvasLayer/JudgmentHudBobGroup" groups=["ui_tint"] unique_id=70377619]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 61.0
+offset_right = 237.0
+offset_bottom = 114.0
+text = "Combo:"
+label_settings = SubResource("LabelSettings_03uuv")
+metadata/_edit_use_anchors_ = true
+
+[node name="top" type="Label" parent="CanvasLayer" groups=["ui_tint"] unique_id=285589626]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -190.0
+offset_top = 720.0
+offset_right = 190.0
+offset_bottom = 825.0
+grow_horizontal = 2
+pivot_offset = Vector2(190, 52.5)
+theme_override_font_sizes/font_size = 76
+text = "НОРМ"
+label_settings = SubResource("LabelSettings_d1iuw")
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="FxLayer" type="CanvasLayer" parent="." unique_id=999000030]
+layer = 10
+script = ExtResource("32_fxctl")
+flash_rect_path = NodePath("FlashRect")
+blackout_rect_path = NodePath("BlackoutRect")
+camera_path = NodePath("../CameraBob")
+hud_layer_path = NodePath("../CanvasLayer")
+background_rect_path = NodePath("../BackgroundLayer/BgScale/BgViewport/ColorRect")
+
+[node name="BwCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000031]
+visible = false
+copy_mode = 2
+
+[node name="BwRect" type="ColorRect" parent="FxLayer" unique_id=999000032]
+visible = false
+material = SubResource("ShaderMaterial_fxbw")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PixelateCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000033]
+visible = false
+copy_mode = 2
+
+[node name="PixelateRect" type="ColorRect" parent="FxLayer" unique_id=999000034]
+visible = false
+material = SubResource("ShaderMaterial_fxpix")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="OldTvCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000035]
+visible = false
+copy_mode = 2
+
+[node name="OldTvRect" type="ColorRect" parent="FxLayer" unique_id=999000036]
+visible = false
+material = SubResource("ShaderMaterial_fxtv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InvertCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000038]
+visible = false
+copy_mode = 2
+
+[node name="InvertRect" type="ColorRect" parent="FxLayer" unique_id=999000039]
+visible = false
+material = SubResource("ShaderMaterial_fxinv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GlitchCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000040]
+visible = false
+copy_mode = 2
+
+[node name="GlitchRect" type="ColorRect" parent="FxLayer" unique_id=999000041]
+visible = false
+material = SubResource("ShaderMaterial_fxglitch")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ZoomBlurCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000042]
+visible = false
+copy_mode = 2
+
+[node name="ZoomBlurRect" type="ColorRect" parent="FxLayer" unique_id=999000043]
+visible = false
+material = SubResource("ShaderMaterial_fxzoom")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WaveCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000044]
+visible = false
+copy_mode = 2
+
+[node name="WaveRect" type="ColorRect" parent="FxLayer" unique_id=999000045]
+visible = false
+material = SubResource("ShaderMaterial_fxwave")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PosterizeCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000046]
+visible = false
+copy_mode = 2
+
+[node name="PosterizeRect" type="ColorRect" parent="FxLayer" unique_id=999000047]
+visible = false
+material = SubResource("ShaderMaterial_fxposter")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DuotoneCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000048]
+visible = false
+copy_mode = 2
+
+[node name="DuotoneRect" type="ColorRect" parent="FxLayer" unique_id=999000049]
+visible = false
+material = SubResource("ShaderMaterial_fxduo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HalftoneCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000050]
+visible = false
+copy_mode = 2
+
+[node name="HalftoneRect" type="ColorRect" parent="FxLayer" unique_id=999000051]
+visible = false
+material = SubResource("ShaderMaterial_fxhalf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RgbSplitCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000053]
+visible = false
+copy_mode = 2
+
+[node name="RgbSplitRect" type="ColorRect" parent="FxLayer" unique_id=999000054]
+visible = false
+material = SubResource("ShaderMaterial_fxrgb")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EndingCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000055]
+visible = false
+copy_mode = 2
+
+[node name="EndingRect" type="ColorRect" parent="FxLayer" unique_id=999000056]
+visible = false
+material = SubResource("ShaderMaterial_fxending")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AshWindCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000057]
+visible = false
+copy_mode = 2
+
+[node name="AshWindRect" type="ColorRect" parent="FxLayer" unique_id=999000058]
+visible = false
+material = SubResource("ShaderMaterial_fxash")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AquaCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000059]
+visible = false
+copy_mode = 2
+
+[node name="AquaRect" type="ColorRect" parent="FxLayer" unique_id=999000060]
+visible = false
+material = SubResource("ShaderMaterial_fxaqua")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DreadCopy" type="BackBufferCopy" parent="FxLayer" unique_id=999000061]
+visible = false
+copy_mode = 2
+
+[node name="DreadRect" type="ColorRect" parent="FxLayer" unique_id=999000062]
+visible = false
+material = SubResource("ShaderMaterial_fxdread")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FlashRect" type="ColorRect" parent="FxLayer" unique_id=999000037]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BlackoutRect" type="ColorRect" parent="FxLayer" unique_id=999000052]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BootWarmupLayer" type="CanvasLayer" parent="." unique_id=999000003]
+layer = 100
+
+[node name="BootWarmupCover" type="ColorRect" parent="BootWarmupLayer" unique_id=999000004]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="DebugErrorLabel" type="Label" parent="BootWarmupLayer" unique_id=999000010]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.25, 0.25, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="PauseLayer" type="CanvasLayer" parent="." unique_id=999000020]
+layer = 50
+
+[node name="PauseOverlay" type="ColorRect" parent="PauseLayer" unique_id=999000021]
+visible = false
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="PauseHeader" type="VBoxContainer" parent="PauseLayer"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+offset_left = 80.0
+offset_top = 120.0
+offset_right = 1000.0
+offset_bottom = 360.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="PauseLayer/PauseHeader" groups=["ui_tint"]]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("8_ta5nu")
+theme_override_font_sizes/font_size = 160
+text = "ПАУЗА"
+horizontal_alignment = 1
+
+[node name="TrackName" type="Label" parent="PauseLayer/PauseHeader" groups=["ui_tint"]]
+layout_mode = 2
+auto_translate_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("8_ta5nu")
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 2
+
+[node name="Progress" type="Label" parent="PauseLayer/PauseHeader" groups=["ui_tint"]]
+layout_mode = 2
+auto_translate_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("8_ta5nu")
+theme_override_font_sizes/font_size = 48
+text = "0:00 - 0:00"
+horizontal_alignment = 1
+
+[node name="Pause" type="Sprite2D" parent="PauseLayer" groups=["ui_tint"] unique_id=1580886906]
+position = Vector2(976, 1838.0001)
+scale = Vector2(0.32226563, 0.32226563)
+texture = ExtResource("22_ei405")

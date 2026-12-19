@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "format": "SWME.Part",
+    "version": 1,
+    "id": "d0341464-c40a-4ec7-96f9-4bff91431b71",
+    "revision": 1,
+    "modified": "2026-12-15T14:17:34.430Z",
+    "project": "Orbit",
+    "author": "Author C",
+    "name": "C",
+    "origin": {
+      "title": "Untitled",
+      "artist": ""
+    },
+    "start": 8,
+    "end": 12,
+    "at": 8,
+    "clock": {
+      "unit": "s",
+      "bpm": 120,
+      "offset": 0,
+      "travelMs": 1000,
+      "division": 2
+    },
+    "audio": null,
+    "items": [
+      {
+        "id": "540c16d1-46ff-4549-a4a4-1ab8406f6dcc",
+        "kind": "note",
+        "data": {
+          "type": "DOWN",
+          "time": 9
+        }
+      }
+    ],
+    "links": []
+  },
+  "sha256": "a2e58a0ac39a27e40ca717148a79bad7628bc8b31816674395477f809c952846"
+}

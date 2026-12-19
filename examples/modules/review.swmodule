@@ -1,0 +1,22 @@
+{
+  "format": "SWME.Module",
+  "api": 1,
+  "apiMinor": 2,
+  "version": "1.0.0",
+  "author": "SWME · примеры API",
+  "entry": "main.js",
+  "dependencies": [],
+  "settings": {},
+  "id": "sample.review",
+  "name": "Проверка карты",
+  "description": "Предлагает раскладку и по запросу читает только количество объектов и результаты валидации.",
+  "category": "panel",
+  "capabilities": [
+    "theme",
+    "ui.layout",
+    "core.inspect"
+  ],
+  "files": {
+    "main.js": "const layout={\"format\":\"SWME.UI\",\"version\":2,\"vars\":{},\"assets\":{},\"dependencies\":[\"sample.review\"],\"settings\":{},\"breakpoint\":880,\"wide\":{\"id\":\"main\",\"type\":\"group\",\"size\":1,\"style\":{},\"axis\":\"row\",\"children\":[{\"id\":\"chart\",\"type\":\"timeline\",\"size\":68,\"style\":{}},{\"id\":\"tools\",\"type\":\"group\",\"size\":32,\"style\":{},\"axis\":\"col\",\"children\":[{\"id\":\"caption\",\"type\":\"text\",\"size\":12,\"style\":{\"weight\":700,\"align\":\"center\"},\"label\":\"Проверка карты\"},{\"id\":\"report\",\"type\":\"module\",\"size\":34,\"style\":{},\"module\":\"sample.review\",\"hideTitle\":true},{\"id\":\"inspector\",\"type\":\"inspector\",\"size\":54,\"style\":{}}]}]},\"compact\":{\"id\":\"main\",\"type\":\"group\",\"size\":1,\"style\":{},\"axis\":\"col\",\"children\":[{\"id\":\"chart\",\"type\":\"timeline\",\"size\":68,\"style\":{}},{\"id\":\"tools\",\"type\":\"group\",\"size\":32,\"style\":{},\"axis\":\"col\",\"children\":[{\"id\":\"caption\",\"type\":\"text\",\"size\":12,\"style\":{\"weight\":700,\"align\":\"center\"},\"label\":\"Проверка карты\"},{\"id\":\"report\",\"type\":\"module\",\"size\":34,\"style\":{},\"module\":\"sample.review\",\"hideTitle\":true},{\"id\":\"inspector\",\"type\":\"inspector\",\"size\":54,\"style\":{}}]}]}}\nlet message=''\nfunction paint(){\n const {ctx:g,width:w,height:h}=swme.canvas()\n if(!g||!w||!swme.state().theme)return\n const line=(s,y,c)=>{g.fillStyle=swme.color(c);g.font='13px sans-serif';g.fillText(s,10,y,w-20)}\n g.fillStyle=swme.color('surface');g.fillRect(0,0,w,h)\n g.fillStyle=swme.color('elevated');g.fillRect(0,0,w,h*.45)\n line('Предложить раскладку',h*.25,'accent')\n line(swme.state().extended?'Проверить карту':'Запросить доступ к сводке',h*.67,'text')\n line(message,h*.88,'muted');swme.present()\n}\nswme.on((type,v)=>{\n if(type==='pointerdown'){\n  if(v.y<swme.canvas().height*.45)swme.offerLayout(layout)\n  else if(swme.state().extended)swme.inspect()\n  else swme.requestExtended()\n }\n if(type==='state'&&v.topic==='access')message=''\n if(type==='result')message=!v.ok?v.error:v.op==='inspect'?'Нот '+v.data.notes+' · Ошибок '+v.data.errors:'Откройте «Модули»'\n if(['state','resize','result'].includes(type))paint()\n})"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "SWME.Module",
+  "id": "example.tempo",
+  "name": "Tempo",
+  "version": "1.0.0",
+  "author": "Example",
+  "description": "Темп и управление звуком",
+  "api": 1,
+  "swme": "2.0",
+  "category": "panel",
+  "entry": "main.js",
+  "dependencies": [],
+  "capabilities": [
+    "theme",
+    "grid",
+    "playback"
+  ],
+  "settings": {
+    "color": {
+      "type": "color",
+      "label": "Цвет цифр",
+      "default": "accent"
+    }
+  },
+  "files": {
+    "main.js": "swme.on((type,e)=>{const s=swme.state();if(type==='pointerdown'){swme.command({op:'play'});return}if(!s.grid||!(type==='state'||type==='resize'))return;const {ctx:g,width:w,height:h}=swme.canvas();g.fillStyle=s.theme.surface;g.fillRect(0,0,w,h);g.fillStyle=s.settings.color;g.font='bold 17px sans-serif';g.textAlign='center';g.fillText((s.playback.playing?'Ⅱ ':'▶ ')+s.grid.bpm+' BPM',w/2,h/2);swme.present()})"
+  }
+}

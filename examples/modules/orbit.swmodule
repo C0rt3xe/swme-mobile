@@ -1,0 +1,51 @@
+{
+  "format": "SWME.Module",
+  "api": 1,
+  "swme": "2.0",
+  "name": "Orbit · Вертикальный",
+  "id": "swme.orbit",
+  "version": "1.1.2",
+  "author": "SWME Studio",
+  "category": "timeline",
+  "description": "Время идёт вниз. Щелчок ставит или выделяет, перетаскивание двигает, правый клик удаляет. Линейка слева перематывает. Колесо прокручивает. Крайняя кнопка справа меняет событие. Ctrl + колесо меняет масштаб. Волна показывается под дорожками.",
+  "entry": "main.js",
+  "dependencies": [],
+  "capabilities": [
+    "chart.read",
+    "chart.write",
+    "selection",
+    "playback",
+    "grid",
+    "theme",
+    "audio.waveform"
+  ],
+  "settings": {
+    "arrows": {
+      "label": "Стрелки",
+      "type": "color",
+      "default": "note"
+    },
+    "cursor": {
+      "label": "Линия воспроизведения",
+      "type": "boolean",
+      "default": true
+    },
+    "wave": {
+      "label": "Волна",
+      "type": "boolean",
+      "default": true
+    },
+    "density": {
+      "label": "Масштаб, px/с",
+      "type": "number",
+      "min": 32,
+      "max": 400,
+      "default": 96
+    }
+  },
+  "files": {
+    "main.js": "// Shared pure geometry for the editor and the two bundled worker timelines.\n// A missing duration stays missing until an edge is actually moved.\nfunction spanSeconds(n){\n if(Number.isFinite(n.duration))return Math.max(0,n.duration)\n if(n.type==='TEXT')return 2\n if(n.type==='BLACKOUT')return 1\n if(n.type==='DISCO'||n.type.startsWith('FX_'))return .5\n if(n.type==='FLASH'||n.type==='BG_COLOR')return 0\n return null\n}\nfunction spanBox(n,at,scale){\n const seconds=spanSeconds(n)\n if(seconds===null)return null\n const length=seconds*scale,size=Math.max(26,length),start=at-(size-length)/2\n return {start,size,seconds,grip:Math.min(10,Math.floor(size*.28))}\n}\nfunction spanEdge(box,pos){\n if(!box||pos<box.start-3||pos>box.start+box.size+3)return 0\n return pos<=box.start+box.grip?-1:pos>=box.start+box.size-box.grip?1:0\n}\nfunction stretchRange(n,side,delta,snap){\n const a=n.time,d=spanSeconds(n),b=a+d\n if(d===null||!Number.isFinite(delta)||!side)return null\n const round=t=>+t.toFixed(9)\n const at=(side<0?a:b)+delta,target=round(snap?snap(Math.max(0,at)):at)\n if(!Number.isFinite(target))return null\n // Both ends must remain ordered, even when the pointer crosses the fixed edge.\n if(side<0){\n  const time=Math.max(0,Math.min(target,round(b-.001)))\n  if(Math.abs(a-time)<1e-9)return null\n  return {time,duration:round(b-time)}\n }\n const duration=Math.max(.001,round(target-a))\n return Math.abs(d-duration)<1e-9?null:{duration}\n}\n// The game integrates fractional beats across timing boundaries. A BPM change\n// does not start a new beat. Prefix sums allow lookups on long maps in O(log n).\nconst tempoIndexCache=new WeakMap()\nfunction tempoIndex(c){\n const seq=c.timing\n if(!Array.isArray(seq)||seq.length<2)return [{time:c.gridOffset??c.offset??0,bpm:c.bpm,beat:0}]\n let items=tempoIndexCache.get(seq)\n if(items)return items\n items=[]\n for(const p of seq){\n  const prev=items.at(-1)\n  const beat=prev?prev.beat+(p.time-prev.time)*prev.bpm/60:0\n  items.push({time:p.time,bpm:p.bpm,beat})\n }\n if(Object.isFrozen(seq))tempoIndexCache.set(seq,items)\n return items\n}\nfunction tempoSegment(c,value,key='time'){\n const points=tempoIndex(c)\n let a=0,b=points.length\n while(a+1<b){const m=(a+b)>>>1;if(points[m][key]<=value)a=m;else b=m}\n return points[a]\n}\nfunction tempoAt(c,t){return tempoSegment(c,t).bpm}\nfunction beatAt(c,t){\n const p=tempoSegment(c,t)\n return p.beat+(t-p.time)*p.bpm/60\n}\nfunction beatTime(c,beat){\n const p=tempoSegment(c,beat,'beat')\n return p.time+(beat-p.beat)*60/p.bpm\n}\nfunction stepTime(c,t,beats){return beatTime(c,beatAt(c,t)+beats)}\nfunction snapBeat(c,t,division){\n if(!(c.timing?.length>1)){\n  const o=c.gridOffset??c.offset??0,step=60/c.bpm/division\n  return +(o+Math.round((t-o)/step)*step).toFixed(3)\n }\n const i=Math.floor(beatAt(c,t)*division),lo=beatTime(c,i/division),hi=beatTime(c,(i+1)/division)\n return +(t-lo<hi-t-1e-10?lo:hi).toFixed(3)\n}\n// Enumerate only visible grid lines. Subdivisions are thinned per segment.\nfunction tempoLines(c,from,to,division,scale,emit){\n const items=tempoIndex(c)\n let prior=-Infinity,count=0\n for(let s=0;s<items.length;s++){\n  const p=items[s],limit=items[s+1]?.time??Infinity\n  if(limit<=from)continue\n  if(s&&p.time>to)break\n  const a=s?Math.max(from,p.time):from,dt=60/p.bpm\n  const stride=scale*dt/division>=6?1:division*Math.max(1,Math.ceil(6/(scale*dt)))\n  const u=(p.beat+(a-p.time)/dt)*division\n  for(let j=Math.ceil(u/stride-1e-8)*stride;j>prior&&count<5000;j+=stride){\n   const time=p.time+(j/division-p.beat)*dt\n   if(time>to+1e-9||time>=limit-1e-10)break\n   emit(time,j,dt);prior=j;count++\n  }\n }\n}\n\n\nfunction spanGrid(grid,t){return snapBeat(grid,t,grid.division)}\n// Orbit: time descends, directions occupy columns.\nlet multiplier=1,offset=0,scale=96,hits=[],drag=null,eventIndex=0\nconst send=swme.command\nfunction render(){\n const {ctx:g,width:w,height:h}=swme.canvas(),s=swme.state()\n if(!g||!s.chart||!w)return\n const {chart,theme:t,grid,selection,settings,playback:p}=s\n scale=(settings.density||96)*multiplier;const left=48,step=(w-left)/12\n g.fillStyle=t.timeline;g.fillRect(0,0,w,h)\n const text=(m,x,y,c,size=12)=>{g.font=size+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(m,x,y)}\n const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)}\n const y=t=>74+(t-offset)*scale\n if(grid.timing&&!Object.isFrozen(grid.timing))Object.freeze(grid.timing)\n if(!drag&&p.playing&&(y(p.time)>h-32||p.time<offset))offset=Math.max(0,p.time-(h-74)/scale*.22)\n for(let i=0;i<12;i++)rect(left+step*i,64,1,h,t.border)\n tempoLines(grid,offset,offset+h/scale,grid.division,scale,(time,j)=>{\n const yy=y(time)\n rect(left,yy,w-left,1,j%grid.division?t.border:t.muted+'90')\n if(j%grid.division===0)text(time.toFixed(2),23,yy,t.muted,10)\n })\n for(const p of grid.timing||[]){\n const yy=y(p.time);if(yy<64||yy>h)continue\n rect(left,yy,w-left,1,t.event);text(p.bpm+' BPM',31,yy+10,t.event,10)\n }\n if(settings.wave&&s.waveform?.values.length){\n const {duration,values}=s.waveform\n for(let yy=64;yy<h;yy+=2){const v=values[Math.floor((offset+(yy-74)/scale)*values.length/duration)]||0\n rect(w/2+24-v*step*4,yy,v*step*8,1,t.accent+'44')}\n }\n hits=[]\n for(const item of chart.items){\n const {id,kind}=item,n=drag?.id===id&&drag.fields?{...item.data,...drag.fields}:item.data\n const col=kind==='note'?chart.directions.indexOf(n.type):kind==='fx'?11:10\n const x=left+step*(col+.5),yy=y(n.time),span=spanBox(n,yy,scale),height=span?.size??22,top=span?.start??(yy-11)\n if(top+height<64||top>h)continue\n const color=item.flow?t.reverse:kind==='note'?settings.arrows:t[kind]\n const width=Math.min(step-4,38)\n if(selection.includes(id))rect(x-width/2-2,top-2,width+4,height+4,t.text)\n rect(x-width/2,top,width,height,color)\n if(span)for(const pos of [top+3,top+height-5])rect(x-width*.32,pos,width*.64,2,t.ink)\n text(chart.glyphs[n.type]||(kind==='fx'?'FX':'E'),x,top+Math.min(height/2,19),t.ink,Math.min(span?height*.43:18,width*.75,18))\n hits.push({x,y:top,height,width,item,span})\n }\n if(drag?.fields){\n  const {time,duration}=drag.fields,at=drag.side<0?time:drag.time+duration\n  const pos=Math.max(76,Math.min(y(at),h-15))\n  rect(0,pos,w,1,t.text);rect(4,pos-12,145,24,t.surface)\n  text(at.toFixed(3)+' · '+duration.toFixed(3)+' с',76,pos,t.text)\n }\n if(settings.cursor)rect(0,y(p.time),w,2,t.cursor)\n rect(0,0,w,62,t.surface)\n const labels=[p.playing?'Ⅱ':'▶','↶','↷','Snap '+(grid.enabled?'✓':'–'),'1/'+grid.division,'Удалить',chart.events[eventIndex].replace('FX_','').slice(0,7)]\n labels.forEach((l,i)=>text(l,(i+.5)*w/7,15,t.accent,Math.min(13,w/38)))\n ;[...chart.directions.map(k=>chart.glyphs[k]),'EV','FX'].forEach((a,i)=>text(a,left+(i+.5)*step,46,i>=8?t.reverse:t.text,15))\n swme.present()\n}\nswme.on((type,e)=>{\n const s=swme.state()\n if(type==='state'||type==='resize'){render();return}\n if(!s.chart)return\n const {width:w}=swme.canvas(),time=Math.max(0,offset+(e.y-74)/scale)\n if(type==='wheel'){if(drag)return;if(e.ctrl){multiplier=Math.max(.2,Math.min(5,multiplier*Math.exp(-e.delta*.003)));offset=Math.max(0,time-(e.y-74)/((s.settings.density||96)*multiplier));render();return}offset=Math.max(0,offset+e.delta/scale);render();return}\n if(type==='pointerdown'){\n drag=null\n if(e.y<30){\n const k=Math.floor(e.x/w*7)\n if(k===6){eventIndex=(eventIndex+1)%s.chart.events.length;render();return}\n send([{op:'play'},{op:'undo'},{op:'redo'},{op:'grid',enabled:!s.grid.enabled},{op:'grid',division:({1:2,2:3,3:4,4:6,6:8,8:1})[s.grid.division]},{op:'remove'}][k])\n return\n }\n if(e.y<62)return\n if(e.x<48){send({op:'seek',time});return}\n const hit=hits.findLast(h=>Math.abs(e.x-h.x)<=h.width/2&&e.y>=h.y-3&&e.y<=h.y+h.height+3)\n if(hit){\n const id=hit.item.id,ids=s.selection\n send({op:'select',ids:!e.shift?[id]:ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]})\n if(e.button===2)send({op:'remove'})\n else if(!e.shift&&e.button===0)drag={y:e.y,time:hit.item.data.time,data:hit.item.data,chart:s.chart,id,side:spanEdge(hit.span,e.y),scale}\n }else if(e.button===0){\n const col=Math.floor((e.x-48)/((w-48)/12)),ev=s.chart.events[eventIndex],fx=ev.startsWith('FX_')||['BLACKOUT','DISCO'].includes(ev)\n send({op:'add',type:s.chart.directions[col]||(col===11?(fx?ev:'FX_WAVE'):(fx?'FLASH':ev)),time,snap:s.grid.enabled})\n }\n }\n if((type==='pointermove'||type==='pointerup')&&drag){\n  const dy=e.y-drag.y\n  if(s.chart!==drag.chart){drag=null;render();return}\n  if(drag.side){\n   const snap=s.grid.enabled&&!e.ctrl&&!e.shift?t=>spanGrid(s.grid,t):null\n   drag.fields=Math.abs(dy)>=3?stretchRange(drag.data,drag.side,dy/drag.scale,snap):null\n   if(type==='pointerup'&&drag.fields){send({op:'select',ids:[drag.id]});send({op:'update',fields:drag.fields})}\n  }else if(type==='pointerup'&&Math.abs(dy)>4)send({op:'move',delta:dy/drag.scale,snap:s.grid.enabled})\n  if(type==='pointerup')drag=null\n  render()\n }\n if(type==='pointercancel'){drag=null;render()}\n})\n"
+  },
+  "enabled": true,
+  "apiMinor": 1
+}

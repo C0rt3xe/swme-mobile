@@ -1,0 +1,200 @@
+{
+  "payload": {
+    "format": "SWME.Assembly",
+    "version": 1,
+    "project": "Orbit",
+    "parts": [
+      {
+        "file": {
+          "payload": {
+            "format": "SWME.Part",
+            "version": 1,
+            "id": "5c9360bd-a226-4264-b225-e895471c242b",
+            "revision": 1,
+            "modified": "2026-12-15T14:17:34.251Z",
+            "project": "Orbit",
+            "author": "Author A",
+            "name": "A",
+            "origin": {
+              "title": "Untitled",
+              "artist": ""
+            },
+            "start": 0,
+            "end": 3,
+            "at": 0,
+            "clock": {
+              "unit": "s",
+              "bpm": 120,
+              "offset": 0,
+              "travelMs": 1000,
+              "division": 2
+            },
+            "audio": null,
+            "items": [
+              {
+                "id": "1c10d614-d046-4bbc-9971-719ea1f3e669",
+                "kind": "note",
+                "data": {
+                  "type": "UP",
+                  "time": 0.123456789012345
+                }
+              },
+              {
+                "id": "07406f2d-b40e-461d-ae5e-117b649168b2",
+                "kind": "note",
+                "data": {
+                  "type": "RIGHT",
+                  "time": 0.123456789012345
+                }
+              },
+              {
+                "id": "9a3e3df1-4ee0-464f-86e7-5ebdaaf5cb14",
+                "kind": "note",
+                "data": {
+                  "type": "REVERSE",
+                  "time": 2
+                }
+              },
+              {
+                "id": "e208cccc-d30c-4e32-bb4b-9cab9201127c",
+                "kind": "event",
+                "data": {
+                  "type": "FLASH",
+                  "time": 0.25
+                }
+              },
+              {
+                "id": "4c5b68ea-0ef7-4ef7-9d4b-eed58caa3d0e",
+                "kind": "fx",
+                "data": {
+                  "type": "FX_WAVE",
+                  "time": 2.5,
+                  "duration": 1.25
+                }
+              }
+            ],
+            "links": [
+              {
+                "from": "9a3e3df1-4ee0-464f-86e7-5ebdaaf5cb14",
+                "to": "9fd9c777-cb99-49d5-9c55-678585f1cc15"
+              }
+            ]
+          },
+          "sha256": "c1662b2a6f94963a654bb3afaa43b649e4651c000d5e87231e407577ab74db07"
+        },
+        "start": 0,
+        "end": 3,
+        "at": 0
+      },
+      {
+        "file": {
+          "payload": {
+            "format": "SWME.Part",
+            "version": 1,
+            "id": "71917822-327a-4b97-b7a7-f6f5d1a306ce",
+            "revision": 1,
+            "modified": "2026-12-15T14:17:34.418Z",
+            "project": "Orbit",
+            "author": "Author B",
+            "name": "B",
+            "origin": {
+              "title": "Untitled",
+              "artist": ""
+            },
+            "start": 3,
+            "end": 8,
+            "at": 3,
+            "clock": {
+              "unit": "s",
+              "bpm": 120,
+              "offset": 0,
+              "travelMs": 1000,
+              "division": 2
+            },
+            "audio": null,
+            "items": [
+              {
+                "id": "9fd9c777-cb99-49d5-9c55-678585f1cc15",
+                "kind": "note",
+                "data": {
+                  "type": "REVERSE_BACK",
+                  "time": 4
+                }
+              },
+              {
+                "id": "0adbf1ae-dabf-48b4-a8b5-4ee2250ba489",
+                "kind": "note",
+                "data": {
+                  "type": "DOWN_RIGHT",
+                  "time": 5.375
+                }
+              },
+              {
+                "id": "5eb87699-9517-48cc-a62f-5264089a2ce6",
+                "kind": "event",
+                "data": {
+                  "type": "TEXT",
+                  "time": 6,
+                  "text": "Orbit",
+                  "color": "#ffeedd",
+                  "duration": 1
+                }
+              }
+            ],
+            "links": []
+          },
+          "sha256": "14170d83d96c714d3d68133ec35e1194524a5bc038bb00a6959a8df5337f4155"
+        },
+        "start": 3,
+        "end": 8,
+        "at": 3
+      },
+      {
+        "file": {
+          "payload": {
+            "format": "SWME.Part",
+            "version": 1,
+            "id": "d0341464-c40a-4ec7-96f9-4bff91431b71",
+            "revision": 1,
+            "modified": "2026-12-15T14:17:34.430Z",
+            "project": "Orbit",
+            "author": "Author C",
+            "name": "C",
+            "origin": {
+              "title": "Untitled",
+              "artist": ""
+            },
+            "start": 8,
+            "end": 12,
+            "at": 8,
+            "clock": {
+              "unit": "s",
+              "bpm": 120,
+              "offset": 0,
+              "travelMs": 1000,
+              "division": 2
+            },
+            "audio": null,
+            "items": [
+              {
+                "id": "540c16d1-46ff-4549-a4a4-1ab8406f6dcc",
+                "kind": "note",
+                "data": {
+                  "type": "DOWN",
+                  "time": 9
+                }
+              }
+            ],
+            "links": []
+          },
+          "sha256": "a2e58a0ac39a27e40ca717148a79bad7628bc8b31816674395477f809c952846"
+        },
+        "start": 8,
+        "end": 12,
+        "at": 8
+      }
+    ],
+    "log": []
+  },
+  "sha256": "327b8fdca61adcd65c66ce958952421f2b0074688c04b97b7d2a83e9fe83b1bb"
+}

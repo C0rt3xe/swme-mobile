@@ -1,0 +1,166 @@
+{
+  "format": "SWME.UI",
+  "version": 2,
+  "vars": {
+    "glacier": "#54d5ce"
+  },
+  "settings": {
+    "swme.orbit": {
+      "density": 84,
+      "cursor": true,
+      "wave": true
+    }
+  },
+  "dependencies": [
+    "swme.orbit"
+  ],
+  "assets": {},
+  "breakpoint": 900,
+  "wide": {
+    "id": "main",
+    "type": "group",
+    "size": 1,
+    "style": {},
+    "axis": "row",
+    "children": [
+      {
+        "id": "left",
+        "type": "group",
+        "size": 20,
+        "style": {},
+        "axis": "col",
+        "children": [
+          {
+            "id": "project",
+            "type": "project",
+            "size": 43,
+            "style": {}
+          },
+          {
+            "id": "audio",
+            "type": "audio",
+            "size": 36,
+            "style": {}
+          },
+          {
+            "id": "rate",
+            "type": "control",
+            "size": 12,
+            "style": {},
+            "bind": "speed"
+          },
+          {
+            "id": "preview",
+            "type": "action",
+            "size": 9,
+            "style": {
+              "accent": "glacier"
+            },
+            "action": "preview",
+            "hideTitle": true,
+            "label": "Просмотр",
+            "states": {
+              "hover": {
+                "bg": "elevated"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "score",
+        "type": "module",
+        "size": 60,
+        "style": {
+          "accent": "glacier",
+          "note": "glacier",
+          "radius": 14
+        },
+        "module": "swme.orbit",
+        "role": "timeline",
+        "label": "Orbit"
+      },
+      {
+        "id": "right",
+        "type": "group",
+        "size": 23,
+        "style": {},
+        "axis": "col",
+        "children": [
+          {
+            "id": "properties",
+            "type": "inspector",
+            "size": 45,
+            "style": {}
+          },
+          {
+            "id": "brushes",
+            "type": "library",
+            "size": 55,
+            "style": {}
+          }
+        ]
+      }
+    ]
+  },
+  "compact": {
+    "id": "main",
+    "type": "group",
+    "size": 1,
+    "style": {},
+    "axis": "col",
+    "children": [
+      {
+        "id": "score",
+        "type": "module",
+        "size": 60,
+        "style": {
+          "accent": "glacier",
+          "note": "glacier",
+          "radius": 14
+        },
+        "module": "swme.orbit",
+        "role": "timeline",
+        "label": "Orbit"
+      },
+      {
+        "id": "lower",
+        "type": "group",
+        "size": 27,
+        "style": {},
+        "axis": "row",
+        "children": [
+          {
+            "id": "properties",
+            "type": "inspector",
+            "size": 65,
+            "style": {}
+          },
+          {
+            "id": "adjust",
+            "type": "group",
+            "size": 35,
+            "style": {},
+            "axis": "col",
+            "children": [
+              {
+                "id": "position",
+                "type": "control",
+                "size": 1,
+                "style": {},
+                "bind": "seek"
+              },
+              {
+                "id": "division",
+                "type": "control",
+                "size": 1,
+                "style": {},
+                "bind": "division"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

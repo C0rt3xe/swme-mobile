@@ -1,0 +1,445 @@
+{
+  "format": "SWME.Module",
+  "api": 1,
+  "apiMinor": 2,
+  "version": "1.0.0",
+  "author": "SWME · примеры API",
+  "entry": "main.js",
+  "dependencies": [],
+  "settings": {},
+  "id": "sample.focus",
+  "category": "workspace",
+  "name": "Фокус",
+  "description": "Редактирование карты с компактными системными кнопками и собственной строкой транспорта.",
+  "capabilities": [
+    "theme",
+    "ui.layout",
+    "playback",
+    "grid"
+  ],
+  "layout": {
+    "format": "SWME.UI",
+    "version": 2,
+    "vars": {},
+    "assets": {},
+    "dependencies": [],
+    "settings": {},
+    "breakpoint": 880,
+    "wide": {
+      "id": "main",
+      "type": "group",
+      "size": 1,
+      "style": {},
+      "axis": "col",
+      "children": [
+        {
+          "id": "metadata",
+          "type": "group",
+          "size": 13,
+          "style": {},
+          "axis": "row",
+          "children": [
+            {
+              "id": "title",
+              "type": "field",
+              "size": 3,
+              "style": {},
+              "bind": "title",
+              "hideTitle": true
+            },
+            {
+              "id": "tempo",
+              "type": "field",
+              "size": 1,
+              "style": {},
+              "bind": "bpm",
+              "hideTitle": true
+            }
+          ]
+        },
+        {
+          "id": "desk",
+          "type": "group",
+          "size": 75,
+          "style": {},
+          "axis": "row",
+          "children": [
+            {
+              "id": "timeline",
+              "type": "timeline",
+              "size": 76,
+              "style": {}
+            },
+            {
+              "id": "inspector",
+              "type": "inspector",
+              "size": 24,
+              "style": {}
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "type": "group",
+          "size": 12,
+          "style": {},
+          "axis": "row",
+          "children": [
+            {
+              "id": "reset",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "В начало",
+              "command": {
+                "op": "seek",
+                "time": 0
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "play",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Пуск / пауза",
+              "command": {
+                "op": "play"
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "speed",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Скорость ×0.75",
+              "command": {
+                "op": "speed",
+                "value": 0.75
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "grid",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Сетка 1/4",
+              "command": {
+                "op": "grid",
+                "division": 4,
+                "enabled": true
+              },
+              "hideTitle": true
+            }
+          ]
+        }
+      ]
+    },
+    "compact": {
+      "id": "main",
+      "type": "group",
+      "size": 1,
+      "style": {},
+      "axis": "col",
+      "children": [
+        {
+          "id": "metadata",
+          "type": "group",
+          "size": 13,
+          "style": {},
+          "axis": "row",
+          "children": [
+            {
+              "id": "title",
+              "type": "field",
+              "size": 3,
+              "style": {},
+              "bind": "title",
+              "hideTitle": true
+            },
+            {
+              "id": "tempo",
+              "type": "field",
+              "size": 1,
+              "style": {},
+              "bind": "bpm",
+              "hideTitle": true
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "type": "timeline",
+          "size": 76,
+          "style": {}
+        },
+        {
+          "id": "tools",
+          "type": "group",
+          "size": 12,
+          "style": {},
+          "axis": "row",
+          "children": [
+            {
+              "id": "reset",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "В начало",
+              "command": {
+                "op": "seek",
+                "time": 0
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "play",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Пуск / пауза",
+              "command": {
+                "op": "play"
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "speed",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Скорость ×0.75",
+              "command": {
+                "op": "speed",
+                "value": 0.75
+              },
+              "hideTitle": true
+            },
+            {
+              "id": "grid",
+              "type": "command",
+              "size": 1,
+              "style": {},
+              "label": "Сетка 1/4",
+              "command": {
+                "op": "grid",
+                "division": 4,
+                "enabled": true
+              },
+              "hideTitle": true
+            }
+          ]
+        }
+      ]
+    },
+    "hideBar": true,
+    "minimalChrome": true
+  },
+  "presets": [
+    {
+      "id": "audio",
+      "name": "Звук и инспектор",
+      "layout": {
+        "format": "SWME.UI",
+        "version": 2,
+        "vars": {},
+        "assets": {},
+        "dependencies": [],
+        "settings": {},
+        "breakpoint": 880,
+        "wide": {
+          "id": "main",
+          "type": "group",
+          "size": 1,
+          "style": {},
+          "axis": "col",
+          "children": [
+            {
+              "id": "tools",
+              "type": "group",
+              "size": 12,
+              "style": {},
+              "axis": "row",
+              "children": [
+                {
+                  "id": "reset",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "В начало",
+                  "command": {
+                    "op": "seek",
+                    "time": 0
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "play",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Пуск / пауза",
+                  "command": {
+                    "op": "play"
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "speed",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Скорость ×0.75",
+                  "command": {
+                    "op": "speed",
+                    "value": 0.75
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "grid",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Сетка 1/4",
+                  "command": {
+                    "op": "grid",
+                    "division": 4,
+                    "enabled": true
+                  },
+                  "hideTitle": true
+                }
+              ]
+            },
+            {
+              "id": "timeline",
+              "type": "timeline",
+              "size": 72,
+              "style": {}
+            },
+            {
+              "id": "bottom",
+              "type": "group",
+              "size": 22,
+              "style": {},
+              "axis": "row",
+              "children": [
+                {
+                  "id": "info",
+                  "type": "inspector",
+                  "size": 1,
+                  "style": {}
+                },
+                {
+                  "id": "audio",
+                  "type": "audio",
+                  "size": 1,
+                  "style": {}
+                }
+              ]
+            }
+          ]
+        },
+        "compact": {
+          "id": "main",
+          "type": "group",
+          "size": 1,
+          "style": {},
+          "axis": "col",
+          "children": [
+            {
+              "id": "tools",
+              "type": "group",
+              "size": 12,
+              "style": {},
+              "axis": "row",
+              "children": [
+                {
+                  "id": "reset",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "В начало",
+                  "command": {
+                    "op": "seek",
+                    "time": 0
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "play",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Пуск / пауза",
+                  "command": {
+                    "op": "play"
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "speed",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Скорость ×0.75",
+                  "command": {
+                    "op": "speed",
+                    "value": 0.75
+                  },
+                  "hideTitle": true
+                },
+                {
+                  "id": "grid",
+                  "type": "command",
+                  "size": 1,
+                  "style": {},
+                  "label": "Сетка 1/4",
+                  "command": {
+                    "op": "grid",
+                    "division": 4,
+                    "enabled": true
+                  },
+                  "hideTitle": true
+                }
+              ]
+            },
+            {
+              "id": "timeline",
+              "type": "timeline",
+              "size": 72,
+              "style": {}
+            },
+            {
+              "id": "bottom",
+              "type": "group",
+              "size": 22,
+              "style": {},
+              "axis": "row",
+              "children": [
+                {
+                  "id": "info",
+                  "type": "inspector",
+                  "size": 1,
+                  "style": {}
+                },
+                {
+                  "id": "audio",
+                  "type": "audio",
+                  "size": 1,
+                  "style": {}
+                }
+              ]
+            }
+          ]
+        },
+        "hideBar": true
+      }
+    }
+  ],
+  "files": {
+    "main.js": "swme.on((event)=>{\n if(event!=='state'&&event!=='resize')return\n const {ctx,width,height}=swme.canvas(),g=swme.getGrid()\n if(!g||!width)return\n ctx.fillStyle=swme.color('surface');ctx.fillRect(0,0,width,height)\n ctx.fillStyle=swme.color('accent');ctx.font='bold 18px sans-serif'\n ctx.fillText(g.bpm+' BPM',12,height/2);swme.present()\n})"
+  }
+}

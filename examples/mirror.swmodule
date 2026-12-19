@@ -1,0 +1,28 @@
+{
+  "format": "SWME.Module",
+  "api": 1,
+  "apiMinor": 3,
+  "id": "demo.mirror",
+  "version": "1.0.0",
+  "category": "panel",
+  "author": "SWME Studio",
+  "name": "Зеркало",
+  "description": "Меняет направление новых стрелок в команде add. Существующие ноты сохраняют направление.",
+  "capabilities": [
+    "theme",
+    "core.extend"
+  ],
+  "dependencies": [],
+  "settings": {},
+  "extensions": [
+    {
+      "id": "mirror",
+      "hook": "note.add",
+      "effect": "mirrorX"
+    }
+  ],
+  "entry": "main.js",
+  "files": {
+    "main.js": "let state=''\nfunction paint(){\n const {ctx:g,width:w,height:h}=swme.canvas(),s=swme.state()\n if(!g||!s.theme||!w||!h)return\n const c=s.theme,b=h/2,r=Math.min(w-14,230)\n g.fillStyle=c.timeline;g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle'\n g.fillStyle=c.text;g.font='bold 16px system-ui';g.fillText('Зеркало',w/2,b-40,w-12)\n g.fillStyle=c.accent;g.beginPath();g.roundRect((w-r)/2,b-15,r,34,8);g.fill()\n g.fillStyle=c.ink;g.font='bold 13px system-ui';g.fillText(!s.extended?'Запросить доступ':s.extensions?.includes('mirror')?'Отключить':'Включить',w/2,b+2,r-8)\n g.fillStyle=c.muted;g.font='12px system-ui';g.fillText(s.extended?state||'Доступ разрешён':state||'Доступ выключен',w/2,b+43,w-12)\n swme.present()\n}\nswme.on((type,e)=>{\n if(type==='pointerdown'){\n  const {width:w,height:h}=swme.canvas()\n  if(Math.abs(e.x-w/2)>Math.min(w-14,230)/2||Math.abs(e.y-h/2-2)>18)return\n  if(!swme.state().extended)swme.requestExtended()\n  else swme.setExtension('mirror',!swme.state().extensions.includes('mirror'))\n }\n if(type==='result')state=e.ok?(e.op==='requestExtended'?'См. раздел «Модули»':''):e.error\n if(type==='state'&&e.topic==='access')state=''\n paint()\n})"
+  }
+}

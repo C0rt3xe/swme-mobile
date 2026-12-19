@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.exe binary
+*.dll binary
+*.so binary
+*.dex binary
+*.png binary
+*.res binary
+*.swmap binary
+*.mp3 binary
+*.ogg binary
+*.ogv binary
+*.mp4 binary
+*.TTF binary
+*.gz binary

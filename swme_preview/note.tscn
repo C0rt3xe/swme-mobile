@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://swme_preview/note.gd" id="1_doocs"]
+[ext_resource type="Texture2D" path="res://swme_preview/sprite/gui/strela.res" id="2_wn01w"]
+
+[node name="Note" type="Node2D" unique_id=509873645]
+script = ExtResource("1_doocs")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1396829097]
+position = Vector2(5.722046e-06, -1.0000057)
+scale = Vector2(0.18603517, 0.18603517)
+texture = ExtResource("2_wn01w")

@@ -1,3 +1,4 @@
+@tool
 extends "res://studio/roll.gd"
 
 @onready var audio:AudioStreamPlayer=$Transport
@@ -57,8 +58,45 @@ var board
 var classic:=true
 var fixed_layout:=false
 
+## Положение курсора на примере Polar Orbit. Только для просмотра в Godot.
+@export_custom(PROPERTY_HINT_RANGE,"0,24,0.01,suffix:с",PROPERTY_USAGE_EDITOR)
+var preview_time:=1.36:
+	set(value):
+		preview_time=value
+		if Engine.is_editor_hint(): queue_redraw()
+
+# Keep the editor independent of user settings, modules, recovery files,
+# playback, project windows and global signals.
+func setup_canvas_preview():
+	set_process(false)
+	set_process_input(false)
+	set_process_unhandled_key_input(false)
+	art=preload("res://studio/art.gd").new(self)
+	spectrum=preload("res://studio/spectrum.gd").new(self)
+	spectrum.transform(true)
+	board={"working":false}
+	prefs=default_prefs()
+	doc.load_map(example_data(),{"difficulty":4})
+	if doc.data.notes.size()>2: doc.select(doc.data.notes[2])
+	var sound=load("res://examples/Orbit.mp3")
+	if sound:
+		duration=sound.get_length()
+		has_sound=true
+		wave=Files.analyze(sound)[0]
+	zoom=94.0
+	queue_redraw()
+
+func prepare_canvas_preview(view_size:Vector2):
+	slim=view_size.y<535
+	compact=view_size.x<940 or view_size.y<610
+	time=preview_time
+	offset=maxf(0,time-view_size.x*0.32/zoom)
+
 func _ready():
 	setup_skin()
+	if Engine.is_editor_hint():
+		setup_canvas_preview()
+		return
 	video=preload("res://studio/video.gd").new(self)
 	art=preload("res://studio/art.gd").new(self)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -105,8 +143,11 @@ func _ready():
 	example()
 	if restore_pending: call_deferred("recovery_prompt")
 
+func default_prefs():
+	return {"wide":PALETTE_DEFAULT.duplicate(),"compact":MOBILE_DEFAULT.duplicate(),"theme":0,"sound":0.45,"follow":true}
+
 func load_prefs():
-	prefs={"wide":PALETTE_DEFAULT.duplicate(),"compact":MOBILE_DEFAULT.duplicate(),"theme":0,"sound":0.45,"follow":true}
+	prefs=default_prefs()
 	if not test_mode and FileAccess.file_exists(PREFS):
 		var old=Files.parse_json(Files.read_bytes(PREFS,65536))
 		if old is Dictionary:
@@ -167,6 +208,7 @@ func close_overlay():
 	return false
 
 func _notification(what):
+	if Engine.is_editor_hint(): return
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and not test_mode:
 		if spectrum and spectrum.editing(): get_viewport().gui_release_focus()
 		if doc.dirty:
@@ -195,12 +237,16 @@ func _exit_tree():
 	if modules: modules.stop_all()
 	if audio_worker: audio_worker.wait_to_finish()
 
-func example():
+func example_data():
 	var raw=Files.parse_json(Files.read_bytes("res://example.json"))
 	raw.title="Polar Orbit"
 	raw.artist="SWME Studio"
 	raw.audioFile="orbit.mp3"
 	raw.audioFormat="mp3"
+	return raw
+
+func example():
+	var raw=example_data()
 	files=Files.new()
 	var bytes=load("res://examples/Orbit.mp3").data if OS.has_feature("android") else Files.read_bytes("res://examples/Orbit.mp3")
 	files.stream=Files.decode("orbit.mp3",bytes)
@@ -315,6 +361,7 @@ func _finished():
 		seek_to(duration,false)
 
 func _process(delta):
+	if Engine.is_editor_hint(): return
 	cutter.tick()
 	video.tick()
 	modules.frame()
@@ -357,6 +404,11 @@ func _process(delta):
 
 func _draw():
 	targets.clear()
+	if Engine.is_editor_hint():
+		if not spectrum or doc.data.is_empty(): return
+		prepare_canvas_preview(size)
+		spectrum.begin()
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),BG)
 	if doc.data.is_empty(): return
 	preview_rect=Rect2()
@@ -383,6 +435,7 @@ func _draw():
 	if notice_text!="": draw_notice(y,body.end.y)
 
 func update_preview():
+	if Engine.is_editor_hint(): return
 	if preview_rect.has_area():
 		if not game_panel.visible:
 			if fixed_layout and is_instance_valid(game.scene) and not pending_reload:
@@ -1610,9 +1663,11 @@ func action(id:String,v=null):
 	queue_redraw()
 
 func _input(e):
+	if Engine.is_editor_hint(): return
 	if sheet_type=="dos" and modules.dos.input(e):get_viewport().set_input_as_handled()
 
 func _unhandled_key_input(e:InputEvent):
+	if Engine.is_editor_hint(): return
 	if not e is InputEventKey or not e.pressed or dialog.visible: return
 	if open_sheet:
 		if sheet_type=="record" and e.keycode==KEY_SPACE and not e.echo:
@@ -1679,6 +1734,7 @@ var touch_points={}
 var pinch_distance=0.0
 
 func _gui_input(e:InputEvent):
+	if Engine.is_editor_hint(): return
 	if open_sheet or dialog.visible: return
 	if e is InputEventMouse and e.device==InputEvent.DEVICE_ID_EMULATION: return
 	if not dragging and modules.event(e): return

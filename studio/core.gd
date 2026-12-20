@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Pure document operations. External coordinates are always song seconds.
 signal changed

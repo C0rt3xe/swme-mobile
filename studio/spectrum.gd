@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Native rendition of the original SWME workspace. One shared Core, audio clock and selection.
 const Core=preload("res://studio/core.gd")

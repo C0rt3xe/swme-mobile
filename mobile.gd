@@ -1,3 +1,4 @@
+@tool
 extends "res://studio/studio.gd"
 ## Phone and tablet entry point. Only the editor surface changes. The document,
 ## clock, preview, undo history and module host live in the shared studio.
@@ -16,9 +17,44 @@ var bar_height:=0.0
 var slots_seen:=[]
 var reveal_row:=-1
 
+## Размер холста только для просмотра в 2D. Реальные размеры задаёт устройство.
+@export_custom(PROPERTY_HINT_ENUM,"Размер сцены,Телефон 844 × 390,Планшет 768 × 1024,Планшет 1024 × 768",PROPERTY_USAGE_EDITOR)
+var preview_device:=0:
+	set(value):
+		preview_device=value
+		if Engine.is_editor_hint(): queue_redraw()
+
+## Таймлайн сверху или у последних дорожек, палитра и страницы меню.
+@export_custom(PROPERTY_HINT_ENUM,"Таймлайн,Дорожки FX,Палитра,События,Уровень,Справка",PROPERTY_USAGE_EDITOR)
+var preview_page:=0:
+	set(value):
+		preview_page=value
+		if Engine.is_editor_hint(): queue_redraw()
+
+func canvas_size() -> Vector2:
+	if Engine.is_editor_hint():
+		match preview_device:
+			1: return Vector2(844,390)
+			2: return Vector2(768,1024)
+			3: return Vector2(1024,768)
+	return size
+
+func prepare_mobile_preview():
+	var view_size=canvas_size()
+	prepare_canvas_preview(view_size)
+	landscape=view_size.x>view_size.y
+	track_scroll=INF if preview_page==1 else 0.0
+	dock.palette=preview_page==2
+	dock.drawer=preview_page>=3
+	dock.tab=maxi(1,preview_page-2)
+	dock.reset_motion()
+
 func _ready():
 	fixed_layout=true
 	tab_fx=true
+	if Engine.is_editor_hint():
+		super._ready()
+		return
 	# Preserve game-space coordinates while rendering at half resolution on each axis.
 	screen.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	screen.size_2d_override=Vector2i(1080,1920)
@@ -120,14 +156,17 @@ func style(bg:Color,border=Color.TRANSPARENT,radius=9):
 	return super.style(bg,border,radius)
 
 func _draw():
+	if Engine.is_editor_hint():
+		if not spectrum or doc.data.is_empty(): return
+		prepare_mobile_preview()
 	if board.working and page=="editor":
 		super._draw()
 		return
 	accent=Dock.TEAL if prefs.theme==0 else ACCENTS[int(prefs.theme)]
 	targets.clear()
 	if not dock.palette or page!="editor": spectrum.nodes.visible=false
-	modules.finish()
-	draw_rect(Rect2(Vector2.ZERO,size),Dock.BASE)
+	if not Engine.is_editor_hint(): modules.finish()
+	draw_rect(Rect2(Vector2.ZERO,canvas_size()),Dock.BASE)
 	if doc.data.is_empty(): return
 	preview_rect=Rect2()
 	sidebar=Rect2()
@@ -137,7 +176,7 @@ func _draw():
 	else:
 		draw_tracks()
 		dock.overlays()
-	update_preview()
+	if not Engine.is_editor_hint(): update_preview()
 	if notice_text!="" and not dock.drawer and not dock.palette:
 		# A brush hint must never obscure the row that just scrolled into view.
 		var rect=Rect2(dock.rail+12,ruler.get_center().y-20,size.x-dock.rail-24,40)
@@ -167,9 +206,10 @@ func show_track(index):
 
 func draw_tracks():
 	var top=dock.header()
-	var inset=0.0 if landscape else (14.0 if size.x>=350 else 8.0)
+	var width=canvas_size().x
+	var inset=0.0 if landscape else (14.0 if width>=350 else 8.0)
 	var edge=dock.rail+inset
-	var w=size.x-inset
+	var w=width-inset
 	var available=dock.floor_y-top
 	var tiny=available<370
 	var left=edge+(40.0 if w<600 else 48.0)
@@ -188,7 +228,7 @@ func draw_tracks():
 	ruler=Rect2(left,top,w-left,ruler_h)
 	track_view=Rect2(left,ruler.end.y,w-left,room)
 	overview=Rect2(edge,track_view.end.y,w-edge-(60 if landscape and not dock.transport else 0),overview_h)
-	tray=Rect2(0,overview.end.y,size.x,shelf_h)
+	tray=Rect2(0,overview.end.y,width,shelf_h)
 	if slots_seen!=doc.rows:
 		if slots_seen and doc.rows[1]>slots_seen[1]: reveal_row=row_count()-1
 		elif slots_seen and doc.rows[0]>slots_seen[0]: reveal_row=9+doc.rows[0]
@@ -259,7 +299,7 @@ func scroll_mark(r,off,total):
 
 func draw_tray():
 	var y=tray.position.y
-	var w=size.x
+	var w=canvas_size().x
 	var compact_tray=tray.size.y<80
 	draw_rect(tray,Dock.PANEL)
 	stroke(0,y,w,y,Dock.EDGE)
@@ -345,6 +385,7 @@ func press(p,ctrl=false,shift=false,middle=false):
 			dragging.revealed=false
 
 func _gui_input(e:InputEvent):
+	if Engine.is_editor_hint(): return
 	# A cancelled scrub or a second finger must not leave playback paused.
 	var resume_playing=dragging.get("was_playing",false)
 	var cancel=e is InputEventScreenTouch and (e.canceled or (e.pressed and not touch_points.is_empty()))

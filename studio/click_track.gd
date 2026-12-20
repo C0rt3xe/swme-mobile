@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Compare successive song positions, including tempo changes. Never replay a backlog after a seek.
 const Core=preload("res://studio/core.gd")

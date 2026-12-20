@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Mobile workspace. All coordinates use the host's logical pixels, including hit areas.
 const BASE=Color("071512")
@@ -158,7 +159,7 @@ func playback_row(x,y,step):
 	return tx+94
 
 func edit_keys(x,y,width,side):
-	var ht=mini(46,floori((floor_y-47)/5.0)) if side else (46 if h.size.x<354 else 48)
+	var ht=mini(46,floori((floor_y-47)/5.0)) if side else (46 if h.canvas_size().x<354 else 48)
 	var cell=width/2.0 if side else width/6.75
 	var a=width if side else width-5.3*cell
 	pill(Rect2(x,y,a,ht),"pen","Правка" if a>=62 else "","pen" if a>=86 or a<62 else "",not h.hand and not h.multi,null,"Правка")
@@ -244,8 +245,9 @@ func wide(w,height):
 	return 0
 
 func header():
-	var w=h.size.x
-	top=wide(w,h.size.y) if h.landscape else portrait(w,h.size.y)
+	var view_size=h.canvas_size()
+	var w=view_size.x
+	top=wide(w,view_size.y) if h.landscape else portrait(w,view_size.y)
 	if h.module_name:
 		h.draw_rect(Rect2(rail,top,w-rail,42),Color("332332"))
 		h.label(Rect2(rail+10,top,w-rail-124,42),"Core · "+h.module_name,13,h.PINK,true)
@@ -254,18 +256,19 @@ func header():
 	return top
 
 func overlays():
-	var w=h.size.x
+	var view_size=h.canvas_size()
+	var w=view_size.x
 	var landscape=h.landscape
 	var x=rail
 	if landscape and not tools:
 		pill(Rect2(0,top+4,46,48),"rail","","right",true,null,"Инструменты")
 		x=46
 	if landscape and not transport:
-		pill(Rect2(w-60,h.size.y-46,56,46),"bar","","up",true,null,"Показать транспорт")
+		pill(Rect2(w-60,view_size.y-46,56,46),"bar","","up",true,null,"Показать транспорт")
 	var right=w
-	var y=top if landscape else maxf(66,h.size.y*0.38)
+	var y=top if landscape else maxf(66,view_size.y*0.38)
 	if h.module_name: y=maxf(y,top)
-	var bottom=floor_y if landscape else h.size.y-4
+	var bottom=floor_y if landscape else view_size.y-4
 	if drawer:
 		var width=clampf(w*0.42,310,490) if landscape else w-12
 		right=w-width-(0 if landscape else 6)

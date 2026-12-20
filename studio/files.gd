@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 const Core=preload("res://studio/core.gd")
 const MAX_BYTES=160*1024*1024

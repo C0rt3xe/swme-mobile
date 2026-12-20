@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 const Core=preload("res://studio/core.gd")
 var parts:Array=[]

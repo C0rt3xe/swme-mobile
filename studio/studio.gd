@@ -57,6 +57,7 @@ var cutter
 var board
 var classic:=true
 var fixed_layout:=false
+var scene_layout=preload("res://studio/scene_layout.gd").new()
 
 ## Положение курсора на примере Polar Orbit. Только для просмотра в Godot.
 @export_custom(PROPERTY_HINT_RANGE,"0,24,0.01,suffix:с",PROPERTY_USAGE_EDITOR)
@@ -93,6 +94,7 @@ func prepare_canvas_preview(view_size:Vector2):
 	offset=maxf(0,time-view_size.x*0.32/zoom)
 
 func _ready():
+	scene_layout.attach(self)
 	setup_skin()
 	if Engine.is_editor_hint():
 		setup_canvas_preview()

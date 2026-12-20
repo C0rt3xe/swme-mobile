@@ -25,7 +25,7 @@ var preview_device:=0:
 		if Engine.is_editor_hint(): queue_redraw()
 
 ## Таймлайн сверху или у последних дорожек, палитра и страницы меню.
-@export_custom(PROPERTY_HINT_ENUM,"Таймлайн,Дорожки FX,Палитра,События,Уровень,Справка",PROPERTY_USAGE_EDITOR)
+@export_custom(PROPERTY_HINT_ENUM,"Таймлайн,Дорожки FX,Палитра,События,Уровень,Справка,Превью",PROPERTY_USAGE_EDITOR)
 var preview_page:=0:
 	set(value):
 		preview_page=value
@@ -46,7 +46,7 @@ func prepare_mobile_preview():
 	track_scroll=INF if preview_page==1 else 0.0
 	dock.palette=preview_page==2
 	dock.drawer=preview_page>=3
-	dock.tab=maxi(1,preview_page-2)
+	dock.tab=0 if preview_page==6 else maxi(1,preview_page-2)
 	dock.reset_motion()
 
 func _ready():
@@ -155,6 +155,16 @@ func style(bg:Color,border=Color.TRANSPARENT,radius=9):
 	if border==BORDER: border=Dock.EDGE
 	return super.style(bg,border,radius)
 
+func begin_layout():
+	var view=canvas_size()
+	var tablet=minf(view.x,view.y)>=600
+	var device="Tablet" if tablet else "Phone"
+	var design=Vector2(768,1024) if tablet else Vector2(390,844)
+	if landscape:
+		device+="Wide"
+		design=Vector2(design.y,design.x)
+	scene_layout.begin(device if module_name=="" else "",view,design)
+
 func _draw():
 	if Engine.is_editor_hint():
 		if not spectrum or doc.data.is_empty(): return
@@ -174,8 +184,11 @@ func _draw():
 		spectrum.chip(Rect2(8,4,116,44),"editor","Редактор","back",3)
 		draw_assembly(Rect2(8,52,size.x-16,size.y-60))
 	else:
+		begin_layout()
 		draw_tracks()
+		scene_layout.flush()
 		dock.overlays()
+		scene_layout.finish()
 	if not Engine.is_editor_hint(): update_preview()
 	if notice_text!="" and not dock.drawer and not dock.palette:
 		# A brush hint must never obscure the row that just scrolled into view.
@@ -223,12 +236,18 @@ func draw_tracks():
 		room=available-ruler_h-shelf_h
 	# The last item in the scrollable content is the tools row, after all FX.
 	room=maxf(room,bar_height+1)
+	var timeline=scene_layout.panel("timeline",Rect2(edge,top,w-edge,ruler_h+room+overview_h))
+	top=timeline.position.y
+	edge=timeline.position.x
+	w=timeline.end.x
+	left=edge+minf(left-(dock.rail+inset),timeline.size.x*0.33)
+	room=maxf(bar_height+1,timeline.size.y-ruler_h-overview_h)
 	var min_row=36 if tiny else 42
 	row_height=maxf((room-bar_height)/row_count(),minf(min_row*dock.row_scale,(room-bar_height)*0.5))
 	ruler=Rect2(left,top,w-left,ruler_h)
 	track_view=Rect2(left,ruler.end.y,w-left,room)
 	overview=Rect2(edge,track_view.end.y,w-edge-(60 if landscape and not dock.transport else 0),overview_h)
-	tray=Rect2(0,overview.end.y,width,shelf_h)
+	tray=Rect2(0,dock.floor_y-shelf_h,width,shelf_h)
 	if slots_seen!=doc.rows:
 		if slots_seen and doc.rows[1]>slots_seen[1]: reveal_row=row_count()-1
 		elif slots_seen and doc.rows[0]>slots_seen[0]: reveal_row=9+doc.rows[0]
@@ -246,10 +265,10 @@ func draw_tracks():
 	offset=clampf(offset,0,maxf(0,duration-span()*0.8))
 	box(Rect2(edge,top,w-edge,ruler_h),Dock.WELL,10)
 	hit(ruler,"ruler",null,"Перемотка по волне")
-	var tempo=Rect2(edge,top,left-edge,ruler_h)
+	var tempo=scene_layout.item("tempo",Rect2(edge,top,left-edge,ruler_h))
 	hit(tempo,"tempo",null,"Карта темпа")
-	center(Rect2(edge,top+3,left-edge,19),str(doc.segment(time).bpm).trim_suffix(".0"),12,accent,true)
-	center(Rect2(edge,top+20,left-edge,17),"BPM",10,Dock.MUTED,true)
+	center(Rect2(tempo.position+Vector2(0,3),Vector2(tempo.size.x,19)),str(doc.segment(time).bpm).trim_suffix(".0"),12,accent,true)
+	center(Rect2(tempo.position+Vector2(0,20),Vector2(tempo.size.x,17)),"BPM",10,Dock.MUTED,true)
 	draw_rect(Rect2(edge,plot.position.y,w-edge,plot.size.y),Color("111821"))
 	for index in row_count():
 		var r=row_region(index,row_height)
@@ -271,13 +290,21 @@ func draw_tracks():
 		hit(r,"plot")
 	spectrum.timeline_grid(top,ruler_h,left,w,plot.end.y,plot.size.y)
 	spectrum.timeline_objects(row_height)
-	if track_bar.has_area(): draw_track_tools(edge,w)
 	scroll_mark(track_view,track_scroll,row_count()*row_height+bar_height)
-	if overview_h: dock.slider(overview,"overview",time/duration)
+	if overview_h:
+		overview=scene_layout.item("overview",overview)
+		dock.paint_slider(overview,"overview",time/duration)
+	if track_bar.has_area(): draw_track_tools(edge,w)
 	if shelf_h: draw_tray()
 	if dragging.get("id")=="trayItem" and dragging.get("mode")=="drop": draw_drop()
 
 func draw_track_tools(edge,w):
+	if track_bar.size.y>=bar_height-0.1:
+		track_bar=scene_layout.panel("trackTools",track_bar)
+		edge=track_bar.position.x
+		w=track_bar.end.x
+	else:
+		scene_layout.panel("",track_bar)
 	draw_rect(track_bar,Dock.PANEL)
 	hit(track_bar,"trackTools")
 	var strip_h=track_bar.size.y
@@ -298,26 +325,28 @@ func scroll_mark(r,off,total):
 	box(Rect2(r.end.x-4,r.position.y+off*(r.size.y-hh)/(total-r.size.y),3,hh),Color(DIM,0.65),2)
 
 func draw_tray():
+	tray=scene_layout.panel("tray",tray)
+	var origin=tray.position.x
 	var y=tray.position.y
-	var w=canvas_size().x
+	var w=tray.end.x
 	var compact_tray=tray.size.y<80
 	draw_rect(tray,Dock.PANEL)
-	stroke(0,y,w,y,Dock.EDGE)
+	stroke(origin,y,w,y,Dock.EDGE)
 	if not compact_tray:
 		for i in 2:
 			var active=tab_fx==(i==0)
-			var r=Rect2(8+i*96,y,96,48)
+			var r=scene_layout.item("fx" if i==0 else "events",Rect2(origin+8+i*96,y,96,48))
 			center(r,"Эффекты" if i==0 else "События",14,accent if active else DIM,active)
-			if active: box(Rect2(r.position.x+12,y+44,72,3),accent,2)
+			if active: box(Rect2(r.position.x+12,r.end.y-4,maxf(1,r.size.x-24),3),accent,2)
 			hit(r,"fx" if i==0 else "events")
 	else:
-		spectrum.chip(Rect2(4,y+6,56,44),"events" if tab_fx else "fx","FX" if tab_fx else "EV","",2)
+		spectrum.chip(Rect2(origin+4,y+6,56,44),"events" if tab_fx else "fx","FX" if tab_fx else "EV","",2)
 	var menu_width=48 if compact_tray else 80
 	dock.pill(Rect2(w-52,y+2,48,48),"more","","more",false,null,"Инструменты")
 	dock.pill(Rect2(w-52-menu_width,y+2,menu_width,48),"drawer","" if compact_tray else "Меню","up",true,null,"Меню")
-	var x=64.0 if compact_tray else 8.0
+	var x=origin+(64.0 if compact_tray else 8.0)
 	var end=w-104 if compact_tray else w-8
-	y+=6 if compact_tray else 52
+	y+=6 if compact_tray else tray.size.y-50
 	var pool=Core.FX if tab_fx else spectrum.EVENTS
 	var tint=spectrum.FX if tab_fx else spectrum.EV
 	var width=0.0
@@ -396,7 +425,7 @@ func _gui_input(e:InputEvent):
 
 func slider_move(p):
 	var r=dragging.r
-	var k=clampf((p.x-r.position.x-9)/(r.size.x-18),0,1)
+	var k=clampf((p.x-r.position.x-9)/maxf(1,r.size.x-18),0,1)
 	if dragging.id=="heightBar": dock.row_scale=0.75+k*1.25
 	else: seek_to(k*duration)
 	queue_redraw()

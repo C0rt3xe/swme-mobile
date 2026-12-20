@@ -305,6 +305,11 @@ func test_preview_open():
 	app.dock.select_tab(2)
 	app.dock.select_tab(0)
 	app.dock.select_tab(1)
+	# The menu must finish opening even when screenshot capture is disabled.
+	for i in 50:
+		await process_frame
+		if not app.dock.transitions.values().any(func(t): return t.is_running()): break
+	await frames()
 	await shot("motion-rest")
 	check(app.dock.tab==1 and app.dock.motion.tab==1.0 and not app.game_panel.visible,"Прерывание переходов")
 	await tap("closeDock")

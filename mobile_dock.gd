@@ -65,6 +65,7 @@ func feedback(r):
 	glide("press",1.0,0.0,0.17)
 
 func segments(r,id,labels,key):
+	r=h.scene_layout.item(id,r)
 	var current=motion[key]
 	var cell=r.size.x/labels.size()
 	h.box(r,WELL,22,EDGE)
@@ -108,7 +109,20 @@ func chevron(mid,dir,col):
 	var n=v.orthogonal()*1.7
 	h.draw_polyline(PackedVector2Array([mid-v+n,mid+v,mid-v-n]),col,2.3,true)
 
+func frame(id,r):
+	if h.scene_layout.section in ["header","transport","tools"]:
+		r=h.scene_layout.project(r)
+	return h.scene_layout.item(id,r)
+
 func pill(r,id,title="",icon="",active=false,value=null,tip="",enabled=true):
+	if id!="catalogPick":
+		r=frame(id,r)
+		if h.scene_layout.moved(id):
+			h.scene_layout.floating.append(paint_pill.bind(r,id,title,icon,active,value,tip,enabled))
+			return
+	paint_pill(r,id,title,icon,active,value,tip,enabled)
+
+func paint_pill(r,id,title,icon,active,value,tip,enabled):
 	var on=h.dragging.get("id")==id and h.dragging.get("value")==value and r.has_point(h.pointer)
 	var bg=h.accent if active else (EDGE if on else WELL)
 	if on and active: bg=bg.darkened(0.16)
@@ -136,12 +150,19 @@ func pill(r,id,title="",icon="",active=false,value=null,tip="",enabled=true):
 		chevron(mid,{"up":Vector2.UP,"down":Vector2.DOWN,"left":Vector2.LEFT,"right":Vector2.RIGHT}[icon],fg)
 	elif icon: h.symbol(mid,icon,fg,17 if title else 20)
 	if title: h.center(label_r,title,12 if r.size.x<82 else 13,fg,active)
+	if id=="grid" and h.doc.snapping: h.draw_circle(Vector2(r.get_center().x,r.end.y-10),2,h.accent)
 	if enabled: h.hit(r,id,value,tip if tip else title)
 
 func slider(r,id,value):
+	r=frame(id,r)
+	if h.scene_layout.moved(id):
+		h.scene_layout.floating.append(paint_slider.bind(r,id,value))
+	else: paint_slider(r,id,value)
+
+func paint_slider(r,id,value):
 	var mid=r.get_center().y
 	var x=r.position.x+9
-	var width=r.size.x-18
+	var width=maxf(1,r.size.x-18)
 	var pos=width*clampf(value,0,1)
 	h.box(Rect2(x,mid-3,width,6),Color("41504f"),3,Color("60716f"))
 	h.box(Rect2(x,mid-3,pos,6),h.accent,3)
@@ -155,7 +176,7 @@ func playback_row(x,y,step):
 	pill(Rect2(x+3*step,y,step+6,step),"rate",str(h.rate).trim_suffix(".0")+"×")
 	pill(Rect2(x+4*step+6,y,step+8,step),"sync","Синк")
 	var tx=x+5*step+14
-	h.spectrum.draw_text(Rect2(tx,y,94,step),h.stamp(h.time),14 if step>=48 else 13,INK,true,true,h.spectrum.mono_bold)
+	h.spectrum.draw_text(frame("clock",Rect2(tx,y,94,step)),h.stamp(h.time),14 if step>=48 else 13,INK,true,true,h.spectrum.mono_bold)
 	return tx+94
 
 func edit_keys(x,y,width,side):
@@ -198,32 +219,35 @@ func portrait(w,height):
 	var margin=8 if w>=350 else 4
 	var x=margin+6
 	var usable=w-2*x
-	h.box(Rect2(margin,6,w-2*margin,56),PANEL,18,EDGE)
+	h.box(h.scene_layout.panel("header",Rect2(margin,6,w-2*margin,56)),PANEL,18,EDGE)
 	pill(Rect2(x,10,48,48),"settings","","settings",false,null,"Настройки")
-	h.label(Rect2(x+58,10,usable-169,48),h.doc.data.get("title","Карта"),14,INK,true)
+	h.label(frame("title",Rect2(x+58,10,usable-169,48)),h.doc.data.get("title","Карта"),14,INK,true)
 	pill(Rect2(w-x-102,10,102,48),"files","Файлы","folder",true)
-	h.box(Rect2(margin,70,w-2*margin,height-72),PANEL,18,EDGE)
 	var step=clampf(floorf((usable-108)/5.0),39,50)
+	h.box(Rect2(margin,70,w-2*margin,height-72),PANEL,18,EDGE)
+	var bar=h.scene_layout.panel("transport",Rect2(x,75,usable,step+46))
+	h.box(bar,PANEL,14)
 	var cursor=playback_row(x,75,step)
 	if w>=510: pill(Rect2(cursor+4,75,w-x-cursor-4,step),"tempo",str(h.doc.segment(h.time).bpm).trim_suffix(".0")+" BPM")
 	var y=75+step
 	pill(Rect2(x,y,62,46),"grid","Сетка", "",false,null,"Привязка")
-	if h.doc.snapping: h.draw_circle(Vector2(x+31,y+36),2,h.accent)
 	pill(Rect2(x+62,y,57,46),"division","1/"+str(h.doc.division))
-	if usable>312: h.label(Rect2(x+133,y,68,46),"Масштаб",12,MUTED)
+	if usable>312: h.label(frame("zoomLabel",Rect2(x+133,y,68,46)),"Масштаб",12,MUTED)
 	var z=x+(201 if usable>312 else 127)
 	slider(Rect2(z,y,w-x-z,46),"zoomBar",(h.zoom-22)/478.0)
+	var tools_box=h.scene_layout.panel("tools",Rect2(x,y+46,usable,92 if w<354 else 96))
+	h.box(tools_box,PANEL,14)
 	return edit_keys(x,y+46,usable,false)+6
 
 func wide(w,height):
 	rail=clampf(floorf(w*0.15),108,142) if tools else 0
 	floor_y=height-(56 if transport else 0)
 	if tools:
-		h.box(Rect2(0,0,rail,floor_y),PANEL,0,EDGE)
+		h.box(h.scene_layout.panel("tools",Rect2(0,0,rail,floor_y)),PANEL,0,EDGE)
 		pill(Rect2(5,3,rail-10,44),"rail","","left",false,null,"Свернуть инструменты")
 		edit_keys(5,47,rail-10,true)
 	if transport:
-		h.box(Rect2(0,floor_y,w,56),PANEL,16,EDGE)
+		h.box(h.scene_layout.panel("transport",Rect2(0,floor_y,w,56)),PANEL,16,EDGE)
 		var y=floor_y+4
 		pill(Rect2(6,y,48,48),"settings","","settings",false,null,"Настройки")
 		pill(Rect2(54,y,48,48),"files","","folder",true,null,"Файлы")
@@ -238,7 +262,7 @@ func wide(w,height):
 			var axes=2 if remaining>=180 else 1
 			var length=minf(164,remaining/axes)
 			for i in axes:
-				h.center(Rect2(end,y,18,48),"X" if i==0 else "Y",12,MUTED)
+				h.center(frame("axis"+str(i),Rect2(end,y,18,48)),"X" if i==0 else "Y",12,MUTED)
 				slider(Rect2(end+18,y,length-18,48),"zoomBar" if i==0 else "heightBar",(h.zoom-22)/478.0 if i==0 else (row_scale-0.75)/1.25)
 				end+=length
 		pill(Rect2(w-51,y,48,48),"bar","","down",false,null,"Скрыть транспорт")
@@ -256,6 +280,7 @@ func header():
 	return top
 
 func overlays():
+	h.scene_layout.panel("",Rect2())
 	var view_size=h.canvas_size()
 	var w=view_size.x
 	var landscape=h.landscape
@@ -275,8 +300,10 @@ func overlays():
 		var shift=Vector2.RIGHT if landscape else Vector2.DOWN
 		var origin=Vector2(right,y)+shift*roundf(22*(1.0-motion.drawer))
 		menu_panel(Rect2(origin,Vector2(width,bottom-y)))
+		h.scene_layout.flush()
+		h.scene_layout.panel("",Rect2())
 	if landscape and (not palette or drawer):
-		var handle=Rect2(right-44,minf((y+bottom)*0.5,h.plot.end.y-27)-27,44,54)
+		var handle=h.scene_layout.panel("handle",Rect2(right-44,minf((y+bottom)*0.5,h.plot.end.y-27)-27,44,54))
 		pill(handle,"drawer","","right" if drawer else "left",true,null,"Меню")
 	if palette:
 		var gap=8 if landscape else 6
@@ -285,6 +312,7 @@ func overlays():
 		catalog_panel(Rect2(x+gap,panel_top+3+roundf(14*(1.0-motion.palette)),width,bottom-panel_top-8))
 
 func menu_panel(r):
+	r=h.scene_layout.panel("menu",r)
 	h.draw_style_box(surface,r)
 	h.hit(r,"dock")
 	var x=r.position.x+6
@@ -299,8 +327,10 @@ func menu_panel(r):
 			var height=minf(body.size.y-54,width*16.0/9.0)
 			var mid=body.get_center()
 			var pw=height*9.0/16.0
-			h.preview_rect=Rect2(mid.x-pw*0.5,mid.y-height*0.5-26,pw,height)
+			h.preview_rect=h.scene_layout.item("game",Rect2(mid.x-pw*0.5,mid.y-height*0.5-26,pw,height))
 			h.box(h.preview_rect.grow(2),WELL,4,EDGE)
+			if Engine.is_editor_hint():
+				h.center(h.preview_rect,"F5",14,MUTED,true)
 			h.hit(h.preview_rect,"play",null,"Пуск / пауза")
 			pill(Rect2(x,body.end.y-48,48,48),"start","","start",false,null,"В начало")
 			pill(Rect2(x+48,body.end.y-48,48,48),"play","","pause" if h.playing else "play",true,null,"Пуск / пауза")
@@ -336,6 +366,7 @@ func event_list(r):
 	h.scroll_mark(r,scroll,events.size()*48)
 
 func catalog_panel(r):
+	r=h.scene_layout.panel("catalog",r)
 	h.draw_style_box(surface,r)
 	h.hit(r,"dock")
 	var x=r.position.x+8
@@ -344,7 +375,7 @@ func catalog_panel(r):
 	h.spectrum.nodes.visible=true
 	for id in h.spectrum.fields:
 		if id!="search": h.spectrum.fields[id].visible=false
-	h.spectrum.field("search",Rect2(x,y+2,w-49,42),h.spectrum.query,"",null,"Поиск эффектов и событий")
+	h.spectrum.field("search",frame("search",Rect2(x,y+2,w-49,42)),h.spectrum.query,"",null,"Поиск эффектов и событий")
 	pill(Rect2(x+w-45,y,45,46),"closeDock","","x",false,null,"Закрыть палитру")
 	y+=48
 	segments(Rect2(x,y,w,44),"filter",["Все","Эффекты","Ивенты"],"filter")

@@ -1817,7 +1817,10 @@ func press(p,ctrl=false,shift=false,middle=false):
 	match id:
 		"object":
 			var o=dragging.value
-			if multi or shift: doc.select(o,true)
+			if fixed_layout and (multi or shift) and doc.index_of(o)>=0:
+				# A hold on a selected item should keep the whole group.
+				dragging.toggle_off=true
+			elif multi or shift: doc.select(o,true)
 			elif doc.index_of(o)<0: doc.select(o)
 			dragging.grip=""
 			dragging.initial_duration=Core.length_of(o)
@@ -1910,6 +1913,7 @@ func release_at(p,ctrl=false):
 						"start": doc.edit(n,{"time":n.time+drag_delta,"duration":g.initial_duration-drag_delta})
 						"end": doc.edit(n,{"duration":g.initial_duration+drag_delta})
 						_: doc.shift(drag_delta,g.get("row",-1))
+			elif g.get("toggle_off",false): doc.select(n,true)
 			elif not multi:
 				var key=n.type+str(n.time)
 				if key==last_tap and now-tap_ms<380:

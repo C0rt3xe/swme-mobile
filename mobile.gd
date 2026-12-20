@@ -16,6 +16,7 @@ var track_view:=Rect2()
 var bar_height:=0.0
 var slots_seen:=[]
 var reveal_row:=-1
+var timeline_actions
 
 ## Размер холста только для просмотра в 2D. Реальные размеры задаёт устройство.
 @export_custom(PROPERTY_HINT_ENUM,"Размер сцены,Телефон 844 × 390,Планшет 768 × 1024,Планшет 1024 × 768",PROPERTY_USAGE_EDITOR)
@@ -62,6 +63,9 @@ func _ready():
 	screen.size=Vector2i(540,960)
 	game.background_shrink=2
 	super._ready()
+	timeline_actions=preload("res://mobile_actions.gd").new(self)
+	add_child(timeline_actions)
+	doc.changed.connect(_cancel_track_actions)
 
 func load_prefs():
 	super.load_prefs()
@@ -130,9 +134,51 @@ func keep_panel(node):
 	return true
 
 func close_overlay():
+	if timeline_actions and timeline_actions.close(): return true
+	if dragging.has("hold_until"):
+		_cancel_track_actions()
+		return true
 	return dock.close()
 
+func can_show_actions():
+	return editing_tracks() and not dock.drawer and not dock.palette and not open_sheet and not dialog.visible
+
+func _cancel_track_actions():
+	if timeline_actions: timeline_actions.close()
+	if dragging.has("hold_until"):
+		var resume=dragging.get("was_playing",false)
+		dragging={}
+		if resume and not playing: playback()
+
+func _notification(what):
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT and not Engine.is_editor_hint():
+		if timeline_actions: timeline_actions.close()
+		touch_points.clear()
+
+func _input(e):
+	if Engine.is_editor_hint(): return
+	if timeline_actions and timeline_actions.handle_input(e):
+		get_viewport().set_input_as_handled()
+		return
+	super._input(e)
+
+func _process(delta):
+	if Engine.is_editor_hint(): return
+	super._process(delta)
+	check_track_hold()
+
+func check_track_hold():
+	if not dragging.has("hold_until") or drag_ready or Time.get_ticks_msec()<dragging.hold_until: return false
+	var held=dragging
+	dragging={}
+	active_touch=-1
+	touch_points.clear()
+	if can_show_actions(): timeline_actions.open_at(held,gesture_start)
+	if held.get("was_playing",false) and not playing: playback()
+	return true
+
 func sheet(title:String,callback=Callable(),ok="Сохранить",kind=""):
+	if timeline_actions: timeline_actions.close()
 	super.sheet(title,callback,ok,kind)
 	sheet_back.color=Color(0.01,0.05,0.05,0.68)
 	if prefs.get("reduce_motion",false): return
@@ -170,6 +216,7 @@ func _draw():
 		if not spectrum or doc.data.is_empty(): return
 		prepare_mobile_preview()
 	if board.working and page=="editor":
+		if timeline_actions: timeline_actions.close()
 		super._draw()
 		return
 	accent=Dock.TEAL if prefs.theme==0 else ACCENTS[int(prefs.theme)]
@@ -189,7 +236,9 @@ func _draw():
 		scene_layout.flush()
 		dock.overlays()
 		scene_layout.finish()
-	if not Engine.is_editor_hint(): update_preview()
+	if not Engine.is_editor_hint():
+		timeline_actions.follow_targets()
+		update_preview()
 	if notice_text!="" and not dock.drawer and not dock.palette:
 		# A brush hint must never obscure the row that just scrolled into view.
 		var rect=Rect2(dock.rail+12,ruler.get_center().y-20,size.x-dock.rail-24,40)
@@ -394,6 +443,7 @@ func draw_drop():
 	center(tip,text,13,TXT,true)
 
 func press(p,ctrl=false,shift=false,middle=false):
+	var dismissed=timeline_actions.close()
 	super.press(p,ctrl,shift,middle)
 	if dragging:
 		match dragging.id:
@@ -401,6 +451,9 @@ func press(p,ctrl=false,shift=false,middle=false):
 			"listScroll","eventJump","catalogPick": dragging.scroll=dock.scroll
 		queue_redraw()
 	if not editing_tracks() or not dragging: return
+	if dismissed and dragging.id=="plot": dragging.dismiss_only=true
+	elif not middle and not hand and can_show_actions() and dragging.id in ["object","marker","plot","ruler"]:
+		dragging.hold_until=Time.get_ticks_msec()+timeline_actions.HOLD_MS
 	if track_bar.has_point(p) and dragging.id in ["addFX","rows","catalog","more","trackTools"]:
 		dragging.track_tool=true
 		dragging.scroll=track_scroll
@@ -415,6 +468,7 @@ func press(p,ctrl=false,shift=false,middle=false):
 
 func _gui_input(e:InputEvent):
 	if Engine.is_editor_hint(): return
+	if e is InputEventMouseMotion and active_touch>=0 and dragging.has("hold_until"): return
 	# A cancelled scrub or a second finger must not leave playback paused.
 	var resume_playing=dragging.get("was_playing",false)
 	var cancel=e is InputEventScreenTouch and (e.canceled or (e.pressed and not touch_points.is_empty()))
@@ -477,6 +531,11 @@ func move_at(p,ctrl=false):
 	super.move_at(p,ctrl)
 
 func release_at(p,ctrl=false):
+	if not drag_ready and p.distance_to(gesture_start)<=7:
+		if check_track_hold(): return
+		if dragging.get("dismiss_only",false):
+			dragging={}
+			return
 	if dragging and not drag_ready and dragging.r.has_point(p) and dragging.r.size.y<=56 and dragging.id not in ["object","plot","lane","trayItem","ruler","overview","dockSeek"]:
 		dock.feedback(dragging.r)
 	if editing_tracks() and dragging:
@@ -511,6 +570,7 @@ func release_at(p,ctrl=false):
 	super.release_at(p,ctrl)
 
 func action(id:String,v=null):
+	if timeline_actions: timeline_actions.close()
 	match id:
 		"preview":
 			page="editor"

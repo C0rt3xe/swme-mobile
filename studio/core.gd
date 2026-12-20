@@ -418,6 +418,13 @@ func shift(dt:float,row=-1):
 	for n in chosen: n.time+=dt
 	_sync()
 
+func mirror_selection(axis:String):
+	var changed_notes=chosen.filter(func(n): return n.type in DIRECTIONS and reflected(n.type,axis)!=n.type)
+	if not changed_notes: return
+	checkpoint()
+	for n in changed_notes: n.type=reflected(n.type,axis)
+	_sync()
+
 func edit(item:Dictionary,patch:Dictionary) -> bool:
 	if index_of(item)<0: return false
 	var candidate=item.merged(patch,true)

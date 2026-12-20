@@ -1087,6 +1087,12 @@ func stop_drag(g,p):
 	return true
 
 func context_menu(pos,hit):
+	if h.fixed_layout and not h.board.working:
+		if hit.get("id","") not in ["object","marker","plot","ruler"]: return false
+		if h.can_show_actions():
+			h.dragging={}
+			h.timeline_actions.open_at(hit,pos)
+		return true
 	if h.page!="editor" or h.preview_large or hit.get("id","") not in ["object","plot","ruler"]: return false
 	var t=h.at(pos)
 	var picked=hit.id=="object"
@@ -1114,9 +1120,9 @@ func context_menu(pos,hit):
 	h.queue_redraw()
 	return true
 
-func add_tempo():
+func add_tempo(at_time=null):
 	var pts=h.doc.points()
-	var t=h.time
+	var t=h.time if at_time==null else at_time
 	var step=60.0/h.doc.segment(t).bpm
 	if t<=pts[0].time: t=pts[0].time+step
 	for pt in pts:

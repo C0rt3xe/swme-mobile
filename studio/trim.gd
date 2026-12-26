@@ -66,7 +66,12 @@ func start(path):
 		h.notify("Кодировщик OGG недоступен")
 		return false
 	var d=Core.new()
-	if not d.load_map(segment(h.doc,begin,end),h.doc.meta):
+	var metadata=h.doc.meta.duplicate(true)
+	metadata.erase("swmeDocument")
+	if metadata.has("swmeMarks"):
+		metadata.swmeMarks=metadata.swmeMarks.filter(func(m):return m.time>=begin and m.time<end)
+		for mark in metadata.swmeMarks: mark.time-=begin
+	if not d.load_map(segment(h.doc,begin,end),metadata):
 		h.notify("Ошибка границ карты")
 		return false
 	var files=Files.new()

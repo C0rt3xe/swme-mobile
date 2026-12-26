@@ -183,6 +183,7 @@ func install(path):
 		h.call_deferred("open_package",m.id)
 		return true
 	,"Установить и открыть","install")
+	h.sheet_design="Установка модуля"
 	h.info(m.id+"   ·   "+m.version+"    /    API 1."+str(int(m.get("apiMinor",0))),h.accent)
 	h.info(str(m.get("description","")).left(320))
 	var rights=[]
@@ -307,6 +308,7 @@ func config(id):
 		return true
 	)
 	h.info(m.id+"   ·   "+m.version+"\n"+hashes[id])
+	h.sheet_design="Параметры PHASE" if id=="studio.phase" else "Настройки модуля"
 	h.info(", ".join(m.capabilities))
 	h.menu("Открыть",open.bind(id),true)
 	for preset in m.get("presets",[]): h.menu(preset.name,open.bind(id,preset.layout))
@@ -358,6 +360,8 @@ func refresh_chart():
 			by_id[id]=o
 			var item={"id":id,"data":o.duplicate(true),"kind":"note" if o.type in Core.DIRECTIONS else ("fx" if o.type in Core.FX or o.type in ["BLACKOUT","DISCO"] else "event")}
 			item.data.erase("_l")
+			item.data.erase("_locked")
+			item.data.erase("_group")
 			if o.type=="REVERSE":
 				item.flow="reverse"
 				prev=id
@@ -437,6 +441,7 @@ func draw(node,r):
 		h.move_child(p,h.spectrum.nodes.get_index())
 		p.launch(self,node,script,hashes[id])
 	var panel=workers[key]
+	if id=="studio.phase": panel.design_controls=h.designs.controls_for(key)
 	if panel.failure:
 		h.spectrum.draw_text(r,panel.failure,12,h.PINK,true,true)
 		return

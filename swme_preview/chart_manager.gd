@@ -508,7 +508,11 @@ func _apply_chart_data(data: Dictionary, source_path: String) -> void:
 	_sw.load_track_info(data)
 
 	notes_data = _validate_notes(data.get("notes", []))
-	notes_data.sort_custom(func(a, b): return a["time"] < b["time"])
+	# A second, unstable sort can scramble the editor's top-to-bottom arrow order.
+	for i in range(1, notes_data.size()):
+		if notes_data[i]["time"] < notes_data[i - 1]["time"]:
+			notes_data.sort_custom(func(a, b): return a["time"] < b["time"])
+			break
 	_mark_double_notes(notes_data)
 	_accuracy_notes_total = notes_data.size()
 

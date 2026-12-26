@@ -1,3 +1,4 @@
+@tool
 extends Control
 ## Only whitelisted drawing primitives. The parent clips every draw to its panel.
 const Core=preload("res://studio/core.gd")

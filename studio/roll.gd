@@ -35,6 +35,20 @@ var notice_until:=0
 func note_name(k:String) -> String:
 	return TITLE.get(k,k.trim_prefix("FX_").replace("_"," ").capitalize())
 
+func timeline_arrow(obj,mid:Vector2,i:int,ink:Color,d:float,r:Rect2):
+	var count=doc.arrow_count_at(obj.time,obj.type)
+	if count==1:
+		arrow(mid,i,ink,d)
+		return
+	# Share one tile for swipes that would otherwise cover each other.
+	var w=r.size.x
+	var digits=str(count) if count<=9 else "+"
+	if w<17:
+		center(r,digits,clampi(roundi(w*0.82),8,13),ink,true)
+		return
+	arrow(r.get_center()-Vector2(w*0.20,0),i,ink,w*0.49)
+	center(Rect2(r.position.x+w*0.51,r.position.y,w*0.47,r.size.y),digits,clampi(roundi(w*0.56),10,16),ink,true)
+
 func stamp(t:float,ms=true) -> String:
 	var n=roundi(t*1000)
 	return "%02d:%02d"%[n/60000,(n/1000)%60]+(".%03d"%(n%1000) if ms else "")
@@ -262,7 +276,7 @@ func draw_object(obj,lane,length):
 		var mid=xy(clampf(pos,d*0.5,length-d*0.5),(i+0.5)*lane)
 		r=Rect2(mid-Vector2.ONE*d*0.5,Vector2.ONE*d)
 		box(r,col,roundi(d*0.27))
-		if i<10: arrow(mid,i,DARK,d*0.66)
+		if i<10: timeline_arrow(obj,mid,i,DARK,d*0.66,r)
 		else: symbol(mid,"event",DARK,d*0.62)
 	if selected: box(r.grow(2),Color.TRANSPARENT,7,TXT)
 	var area=r.grow(2)

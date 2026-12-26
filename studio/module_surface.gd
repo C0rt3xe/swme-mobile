@@ -19,6 +19,8 @@ var host
 var canvas
 var revision=-1
 var prev_size=Vector2.ZERO
+var design_controls={}
+var sent_controls={}
 var signature=""
 var last_play=-1
 var last_sent=0
@@ -156,9 +158,12 @@ func tick(now):
 	if not host or not is_visible_in_tree() or host.h.open_sheet or host.h.dialog.visible: return
 	var h=host.h
 	var batch=[]
-	if size!=prev_size:
+	if size!=prev_size or design_controls!=sent_controls:
 		prev_size=size
-		batch.append(["resize",{"width":size.x,"height":size.y,"scale":1}])
+		sent_controls=design_controls
+		var metrics={"width":size.x,"height":size.y,"scale":1}
+		if design_controls: metrics.controls=design_controls
+		batch.append(["resize",metrics])
 	var sig=host.state_tag
 	var full=init_pending or revision!=h.doc.revision
 	if full or signature!=sig or (last_play!=h.time and (not h.playing or now-last_sent>=30)):

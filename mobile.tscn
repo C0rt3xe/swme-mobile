@@ -40,311 +40,305 @@ layout_mode = 3
 offset_left = 8
 offset_top = 6
 offset_right = 382
-offset_bottom = 62
+offset_bottom = 54
 mouse_filter = 2
 script = ExtResource("3")
 slot = "header"
-home = Rect2(8, 6, 374, 56)
+home = Rect2(8, 6, 374, 48)
 
 [node name="Настройки" type="Control" parent="Layout/Phone/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0160428
-anchor_top = 0.0714286
-anchor_right = 0.144385
-anchor_bottom = 0.9285714
+anchor_right = 0.12834225
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "settings"
-home = Rect2(6, 4, 48, 48)
+home = Rect2(0, 0, 48, 48)
 
 [node name="Название" type="Control" parent="Layout/Phone/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.171123
-anchor_top = 0.0714286
-anchor_right = 0.6871658
-anchor_bottom = 0.9285714
+anchor_left = 0.14973262
+anchor_top = 0.04166667
+anchor_right = 0.48663102
+anchor_bottom = 0.47916667
 mouse_filter = 2
 script = ExtResource("3")
 slot = "title"
-home = Rect2(64, 4, 193, 48)
+home = Rect2(56, 2, 126, 21)
+
+[node name="Время" type="Control" parent="Layout/Phone/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.14973262
+anchor_top = 0.47916667
+anchor_right = 0.48663102
+anchor_bottom = 0.89583333
+mouse_filter = 2
+script = ExtResource("3")
+slot = "clock"
+home = Rect2(56, 23, 126, 20)
+
+[node name="Подпись" type="Control" parent="Layout/Phone/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.49197861
+anchor_right = 0.55080214
+anchor_bottom = 1
+mouse_filter = 2
+script = ExtResource("3")
+slot = "zoomLabel"
+home = Rect2(184, 0, 22, 48)
+
+[node name="Масштаб" type="Control" parent="Layout/Phone/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.55080214
+anchor_right = 0.85026738
+anchor_bottom = 1
+mouse_filter = 2
+script = ExtResource("3")
+slot = "zoomBar"
+home = Rect2(206, 0, 112, 48)
 
 [node name="Файлы" type="Control" parent="Layout/Phone/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.7112299
-anchor_top = 0.0714286
-anchor_right = 0.9839572
-anchor_bottom = 0.9285714
+anchor_left = 0.87165775
+anchor_right = 1
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "files"
-home = Rect2(266, 4, 102, 48)
+home = Rect2(326, 0, 48, 48)
 
 [node name="Транспорт" type="Control" parent="Layout/Phone"]
 custom_minimum_size = Vector2(90, 32)
 layout_mode = 3
-offset_left = 14
-offset_top = 75
-offset_right = 376
-offset_bottom = 171
+offset_left = 8
+offset_top = 60
+offset_right = 382
+offset_bottom = 108
 mouse_filter = 2
 script = ExtResource("3")
 slot = "transport"
-home = Rect2(14, 75, 362, 96)
+home = Rect2(8, 60, 374, 48)
 
 [node name="В начало" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.1381215
-anchor_bottom = 0.5208333
+anchor_right = 0.14285714
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "start"
-home = Rect2(0, 0, 50, 50)
+home = Rect2(0, 0, 53.42857143, 48)
 
 [node name="Пуск" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.1381215
-anchor_right = 0.2762431
-anchor_bottom = 0.5208333
+anchor_left = 0.14285714
+anchor_right = 0.28571429
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "play"
-home = Rect2(50, 0, 50, 50)
+home = Rect2(53.42857143, 0, 53.42857143, 48)
 
 [node name="В конец" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2762431
-anchor_right = 0.4143646
-anchor_bottom = 0.5208333
+anchor_left = 0.28571429
+anchor_right = 0.42857143
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "toEnd"
-home = Rect2(100, 0, 50, 50)
+home = Rect2(106.85714286, 0, 53.42857143, 48)
 
 [node name="Скорость" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.4143646
-anchor_right = 0.5690608
-anchor_bottom = 0.5208333
+anchor_left = 0.42857143
+anchor_right = 0.57142857
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "rate"
-home = Rect2(150, 0, 56, 50)
+home = Rect2(160.28571429, 0, 53.42857143, 48)
 
 [node name="Синхронизация" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.5690608
-anchor_right = 0.7292818
-anchor_bottom = 0.5208333
+anchor_left = 0.57142857
+anchor_right = 0.71428571
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "sync"
-home = Rect2(206, 0, 58, 50)
-
-[node name="Время" type="Control" parent="Layout/Phone/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.7292818
-anchor_right = 0.9889503
-anchor_bottom = 0.5208333
-mouse_filter = 2
-script = ExtResource("3")
-slot = "clock"
-home = Rect2(264, 0, 94, 50)
+home = Rect2(213.71428571, 0, 53.42857143, 48)
 
 [node name="Сетка" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5208333
-anchor_right = 0.1712707
+anchor_left = 0.71428571
+anchor_right = 0.85714286
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "grid"
-home = Rect2(0, 50, 62, 46)
+home = Rect2(267.14285714, 0, 53.42857143, 48)
 
 [node name="Деление" type="Control" parent="Layout/Phone/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.1712707
-anchor_top = 0.5208333
-anchor_right = 0.3287293
-anchor_bottom = 1
-mouse_filter = 2
-script = ExtResource("3")
-slot = "division"
-home = Rect2(62, 50, 57, 46)
-
-[node name="Подпись" type="Control" parent="Layout/Phone/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.3674033
-anchor_top = 0.5208333
-anchor_right = 0.5552486
-anchor_bottom = 1
-mouse_filter = 2
-script = ExtResource("3")
-slot = "zoomLabel"
-home = Rect2(133, 50, 68, 46)
-
-[node name="Масштаб" type="Control" parent="Layout/Phone/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5552486
-anchor_top = 0.5208333
+anchor_left = 0.85714286
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
-slot = "zoomBar"
-home = Rect2(201, 50, 161, 46)
+slot = "division"
+home = Rect2(320.57142857, 0, 53.42857143, 48)
 
 [node name="Инструменты" type="Control" parent="Layout/Phone"]
 custom_minimum_size = Vector2(90, 32)
 layout_mode = 3
-offset_left = 14
-offset_top = 171
-offset_right = 376
-offset_bottom = 267
+offset_left = 8
+offset_top = 108
+offset_right = 382
+offset_bottom = 156
 mouse_filter = 2
 script = ExtResource("3")
 slot = "tools"
-home = Rect2(14, 171, 362, 96)
+home = Rect2(8, 108, 374, 48)
 
 [node name="Правка" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.2148148
-anchor_bottom = 0.5
+anchor_right = 0.125
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "pen"
-home = Rect2(0, 0, 77.7629623, 48)
+home = Rect2(0, 0, 46.75, 48)
 
 [node name="Рука" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2148148
-anchor_right = 0.362963
-anchor_bottom = 0.5
+anchor_left = 0.125
+anchor_right = 0.25
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "hand"
-home = Rect2(77.7629623, 0, 53.629631, 48)
+home = Rect2(46.75, 0, 46.75, 48)
 
 [node name="Запись" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.362963
-anchor_right = 0.5555556
-anchor_bottom = 0.5
+anchor_left = 0.25
+anchor_right = 0.375
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "take"
-home = Rect2(131.3925934, 0, 69.7185211, 48)
+home = Rect2(93.5, 0, 46.75, 48)
 
 [node name="Отменить" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.5555556
-anchor_right = 0.7037037
-anchor_bottom = 0.5
+anchor_left = 0.375
+anchor_right = 0.5
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "undo"
-home = Rect2(201.1111145, 0, 53.629631, 48)
+home = Rect2(140.25, 0, 46.75, 48)
 
 [node name="Повторить" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.7037037
-anchor_right = 0.8518519
-anchor_bottom = 0.5
+anchor_left = 0.5
+anchor_right = 0.625
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "redo"
-home = Rect2(254.7407532, 0, 53.629631, 48)
+home = Rect2(187, 0, 46.75, 48)
 
 [node name="Все" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.8518518
-anchor_right = 1
-anchor_bottom = 0.5
+anchor_left = 0.625
+anchor_right = 0.75
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "selectAll"
-home = Rect2(308.3703613, 0, 53.629631, 48)
+home = Rect2(233.75, 0, 46.75, 48)
 
 [node name="Удаление" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5
-anchor_right = 0.44
+anchor_left = 0.75
+anchor_right = 0.875
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "deleteMenu"
-home = Rect2(0, 48, 159.2799988, 48)
+home = Rect2(280.5, 0, 46.75, 48)
 
 [node name="Авто" type="Control" parent="Layout/Phone/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.44
-anchor_top = 0.5
+anchor_left = 0.875
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "generate"
-home = Rect2(159.2799988, 48, 202.7200012, 48)
+home = Rect2(327.25, 0, 46.75, 48)
 
 [node name="Таймлайн" type="Control" parent="Layout/Phone"]
 custom_minimum_size = Vector2(200, 155)
 layout_mode = 3
 offset_left = 14
-offset_top = 273
+offset_top = 162
 offset_right = 376
 offset_bottom = 736
 mouse_filter = 2
 script = ExtResource("3")
 slot = "timeline"
-home = Rect2(14, 273, 362, 463)
+home = Rect2(14, 162, 362, 574)
 
 [node name="Темп" type="Control" parent="Layout/Phone/Таймлайн"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.1104972
-anchor_bottom = 0.1468683
+anchor_right = 0.11049724
+anchor_bottom = 0.1184669
 mouse_filter = 2
 script = ExtResource("3")
 slot = "tempo"
@@ -354,13 +348,13 @@ home = Rect2(0, 0, 40, 68)
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.9222462
+anchor_top = 0.93728223
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "overview"
-home = Rect2(0, 427, 362, 36)
+home = Rect2(0, 538, 362, 36)
 
 [node name="Лента эффектов" type="Control" parent="Layout/Phone"]
 custom_minimum_size = Vector2(90, 32)
@@ -1576,323 +1570,317 @@ layout_mode = 3
 offset_left = 8
 offset_top = 6
 offset_right = 760
-offset_bottom = 62
+offset_bottom = 54
 mouse_filter = 2
 script = ExtResource("3")
 slot = "header"
-home = Rect2(8, 6, 752, 56)
+home = Rect2(8, 6, 752, 48)
 
 [node name="Настройки" type="Control" parent="Layout/Tablet/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0079787
-anchor_top = 0.0714286
-anchor_right = 0.0718085
-anchor_bottom = 0.9285714
+anchor_right = 0.06382979
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "settings"
-home = Rect2(6, 4, 48, 48)
+home = Rect2(0, 0, 48, 48)
 
 [node name="Название" type="Control" parent="Layout/Tablet/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0851064
-anchor_top = 0.0714286
-anchor_right = 0.8444149
-anchor_bottom = 0.9285714
+anchor_left = 0.07446809
+anchor_top = 0.04166667
+anchor_right = 0.53457447
+anchor_bottom = 0.47916667
 mouse_filter = 2
 script = ExtResource("3")
 slot = "title"
-home = Rect2(64, 4, 571, 48)
+home = Rect2(56, 2, 346, 21)
+
+[node name="Время" type="Control" parent="Layout/Tablet/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.07446809
+anchor_top = 0.47916667
+anchor_right = 0.53457447
+anchor_bottom = 0.89583333
+mouse_filter = 2
+script = ExtResource("3")
+slot = "clock"
+home = Rect2(56, 23, 346, 20)
+
+[node name="Подпись" type="Control" parent="Layout/Tablet/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.53723404
+anchor_right = 0.56648936
+anchor_bottom = 1
+mouse_filter = 2
+script = ExtResource("3")
+slot = "zoomLabel"
+home = Rect2(404, 0, 22, 48)
+
+[node name="Масштаб" type="Control" parent="Layout/Tablet/Шапка"]
+custom_minimum_size = Vector2(20, 18)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.56648936
+anchor_right = 0.8537234
+anchor_bottom = 1
+mouse_filter = 2
+script = ExtResource("3")
+slot = "zoomBar"
+home = Rect2(426, 0, 216, 48)
 
 [node name="Файлы" type="Control" parent="Layout/Tablet/Шапка"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.856383
-anchor_top = 0.0714286
-anchor_right = 0.9920213
-anchor_bottom = 0.9285714
+anchor_left = 0.8643617
+anchor_right = 1
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "files"
-home = Rect2(644, 4, 102, 48)
+home = Rect2(650, 0, 102, 48)
 
 [node name="Транспорт" type="Control" parent="Layout/Tablet"]
 custom_minimum_size = Vector2(90, 32)
 layout_mode = 3
-offset_left = 14
-offset_top = 75
-offset_right = 754
-offset_bottom = 171
+offset_left = 8
+offset_top = 60
+offset_right = 760
+offset_bottom = 108
 mouse_filter = 2
 script = ExtResource("3")
 slot = "transport"
-home = Rect2(14, 75, 740, 96)
+home = Rect2(8, 60, 752, 48)
 
 [node name="В начало" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.0675676
-anchor_bottom = 0.5208333
+anchor_right = 0.125
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "start"
-home = Rect2(0, 0, 50, 50)
+home = Rect2(0, 0, 94, 48)
 
 [node name="Пуск" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0675676
-anchor_right = 0.1351351
-anchor_bottom = 0.5208333
+anchor_left = 0.125
+anchor_right = 0.25
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "play"
-home = Rect2(50, 0, 50, 50)
+home = Rect2(94, 0, 94, 48)
 
 [node name="В конец" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.1351351
-anchor_right = 0.2027027
-anchor_bottom = 0.5208333
+anchor_left = 0.25
+anchor_right = 0.375
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "toEnd"
-home = Rect2(100, 0, 50, 50)
+home = Rect2(188, 0, 94, 48)
 
 [node name="Скорость" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2027027
-anchor_right = 0.2783784
-anchor_bottom = 0.5208333
+anchor_left = 0.375
+anchor_right = 0.5
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "rate"
-home = Rect2(150, 0, 56, 50)
+home = Rect2(282, 0, 94, 48)
 
 [node name="Синхронизация" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2783784
-anchor_right = 0.3567568
-anchor_bottom = 0.5208333
+anchor_left = 0.5
+anchor_right = 0.625
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "sync"
-home = Rect2(206, 0, 58, 50)
-
-[node name="Время" type="Control" parent="Layout/Tablet/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.3567568
-anchor_right = 0.4837838
-anchor_bottom = 0.5208333
-mouse_filter = 2
-script = ExtResource("3")
-slot = "clock"
-home = Rect2(264, 0, 94, 50)
+home = Rect2(376, 0, 94, 48)
 
 [node name="Темп" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.4891892
-anchor_right = 1
-anchor_bottom = 0.5208333
+anchor_left = 0.625
+anchor_right = 0.75
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "tempo"
-home = Rect2(362, 0, 378, 50)
+home = Rect2(470, 0, 94, 48)
 
 [node name="Сетка" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5208333
-anchor_right = 0.0837838
+anchor_left = 0.75
+anchor_right = 0.875
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "grid"
-home = Rect2(0, 50, 62, 46)
+home = Rect2(564, 0, 94, 48)
 
 [node name="Деление" type="Control" parent="Layout/Tablet/Транспорт"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0837838
-anchor_top = 0.5208333
-anchor_right = 0.1608108
-anchor_bottom = 1
-mouse_filter = 2
-script = ExtResource("3")
-slot = "division"
-home = Rect2(62, 50, 57, 46)
-
-[node name="Подпись" type="Control" parent="Layout/Tablet/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.1797297
-anchor_top = 0.5208333
-anchor_right = 0.2716216
-anchor_bottom = 1
-mouse_filter = 2
-script = ExtResource("3")
-slot = "zoomLabel"
-home = Rect2(133, 50, 68, 46)
-
-[node name="Масштаб" type="Control" parent="Layout/Tablet/Транспорт"]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.2716216
-anchor_top = 0.5208333
+anchor_left = 0.875
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
-slot = "zoomBar"
-home = Rect2(201, 50, 539, 46)
+slot = "division"
+home = Rect2(658, 0, 94, 48)
 
 [node name="Инструменты" type="Control" parent="Layout/Tablet"]
 custom_minimum_size = Vector2(90, 32)
 layout_mode = 3
-offset_left = 14
-offset_top = 171
-offset_right = 754
-offset_bottom = 267
+offset_left = 8
+offset_top = 108
+offset_right = 760
+offset_bottom = 156
 mouse_filter = 2
 script = ExtResource("3")
 slot = "tools"
-home = Rect2(14, 171, 740, 96)
+home = Rect2(8, 108, 752, 48)
 
 [node name="Правка" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.2148148
-anchor_bottom = 0.5
+anchor_right = 0.125
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "pen"
-home = Rect2(0, 0, 158.9629669, 48)
+home = Rect2(0, 0, 94, 48)
 
 [node name="Рука" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.2148148
-anchor_right = 0.362963
-anchor_bottom = 0.5
+anchor_left = 0.125
+anchor_right = 0.25
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "hand"
-home = Rect2(158.9629669, 0, 109.629631, 48)
+home = Rect2(94, 0, 94, 48)
 
 [node name="Запись" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.362963
-anchor_right = 0.5555556
-anchor_bottom = 0.5
+anchor_left = 0.25
+anchor_right = 0.375
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "take"
-home = Rect2(268.5925903, 0, 142.5185242, 48)
+home = Rect2(188, 0, 94, 48)
 
 [node name="Отменить" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.5555556
-anchor_right = 0.7037037
-anchor_bottom = 0.5
+anchor_left = 0.375
+anchor_right = 0.5
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "undo"
-home = Rect2(411.1111145, 0, 109.629631, 48)
+home = Rect2(282, 0, 94, 48)
 
 [node name="Повторить" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.7037037
-anchor_right = 0.8518518
-anchor_bottom = 0.5
+anchor_left = 0.5
+anchor_right = 0.625
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "redo"
-home = Rect2(520.7407227, 0, 109.629631, 48)
+home = Rect2(376, 0, 94, 48)
 
 [node name="Все" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.8518518
-anchor_right = 1
-anchor_bottom = 0.5
+anchor_left = 0.625
+anchor_right = 0.75
+anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "selectAll"
-home = Rect2(630.3703613, 0, 109.629631, 48)
+home = Rect2(470, 0, 94, 48)
 
 [node name="Удаление" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5
-anchor_right = 0.44
+anchor_left = 0.75
+anchor_right = 0.875
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "deleteMenu"
-home = Rect2(0, 48, 325.6000061, 48)
+home = Rect2(564, 0, 94, 48)
 
 [node name="Авто" type="Control" parent="Layout/Tablet/Инструменты"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.44
-anchor_top = 0.5
+anchor_left = 0.875
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "generate"
-home = Rect2(325.6000061, 48, 414.3999939, 48)
+home = Rect2(658, 0, 94, 48)
 
 [node name="Таймлайн" type="Control" parent="Layout/Tablet"]
 custom_minimum_size = Vector2(200, 155)
 layout_mode = 3
 offset_left = 14
-offset_top = 273
+offset_top = 162
 offset_right = 754
 offset_bottom = 916
 mouse_filter = 2
 script = ExtResource("3")
 slot = "timeline"
-home = Rect2(14, 273, 740, 643)
+home = Rect2(14, 162, 740, 754)
 
 [node name="Темп" type="Control" parent="Layout/Tablet/Таймлайн"]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 0.0648649
-anchor_bottom = 0.1057543
+anchor_right = 0.06486486
+anchor_bottom = 0.09018568
 mouse_filter = 2
 script = ExtResource("3")
 slot = "tempo"
@@ -1902,13 +1890,13 @@ home = Rect2(0, 0, 48, 68)
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.9440124
+anchor_top = 0.95225464
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
 script = ExtResource("3")
 slot = "overview"
-home = Rect2(0, 607, 740, 36)
+home = Rect2(0, 718, 740, 36)
 
 [node name="Лента эффектов" type="Control" parent="Layout/Tablet"]
 custom_minimum_size = Vector2(90, 32)

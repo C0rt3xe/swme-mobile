@@ -171,7 +171,7 @@ static func save_text(path:String,text:String) -> bool:
 func save(path:String,doc) -> bool:
 	error="Ошибка записи. Проверьте место и права на папку"
 	var chart=doc.game_chart()
-	var metadata=doc.meta.duplicate(true)
+	var metadata=doc.editor_metadata()
 	if doc.rows!=[1,1]:
 		metadata.swmeEditorRows={"version":1,"counts":doc.rows,"offsets":doc.data.events.map(func(o):return doc.row_of(o))}
 	metadata.title=chart.title

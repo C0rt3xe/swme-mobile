@@ -43,6 +43,8 @@ static func extract(doc,start:float,end:float,at:float,name:String,author:String
 			var kind="note" if key=="notes" else ("fx" if n.type in Core.FX else "event")
 			var item={"id":uid(),"kind":kind,"data":n.duplicate(true)}
 			item.data.erase("_l")
+			item.data.erase("_locked")
+			item.data.erase("_group")
 			items.append(item)
 	if items.is_empty() or at<0 or start<0 or end<=start: return {}
 	var until=INF

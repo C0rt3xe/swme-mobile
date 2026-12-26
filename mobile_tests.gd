@@ -39,6 +39,43 @@ func swipe(a,b,cancel=false):
 	finger(b,false,0,cancel)
 	await frames()
 
+func check_portrait_bar():
+	var area=Rect2(0,0,app.size.x,app.ruler.position.y)
+	check(area.size.y<=164,"Три ряда до звуковой волны")
+	var controls=[]
+	for id in ["settings","zoomBar","files","start","play","toEnd","rate","sync","grid","division","pen","hand","take","selectAll","deleteMenu","generate"]:
+		var r=region(id)
+		check(area.encloses(r) and r.size.x>=39 and r.size.y>=48 and app.target(r.get_center()).get("id")==id,"Область нажатия "+id)
+		for prev in controls:
+			if r.grow(-0.1).intersects(prev): check(false,"Перекрытие кнопки "+id)
+		controls.append(r)
+	if app.size==Vector2(390,844):
+		check(app.track_view.size.y>=470 and app.row_region(10,app.row_height).size.y>=42,"Видны все стрелки и первый ряд событий")
+	if app.size==Vector2(320,568):
+		check(app.track_view.size.y>=300,"На коротком экране место отдано дорожкам")
+
+func test_portrait_bar():
+	name="Управление в портрете"
+	var zoom0=app.zoom
+	var snap0=app.doc.snapping
+	var division0=app.doc.division
+	var notes0=app.doc.data.notes.size()
+	await tap("zoomBar")
+	check(app.zoom>180,"Масштаб рядом с названием")
+	await tap("grid")
+	check(app.doc.snapping!=snap0,"Привязка к сетке")
+	await tap("grid")
+	await tap("division")
+	check(app.doc.division!=division0 and app.doc.snapping==snap0,"Деление сетки")
+	await tap("hand")
+	check(app.hand,"Панорама")
+	await tap("pen")
+	check(not app.hand and app.doc.data.notes.size()==notes0,"Правка без вставки ноты")
+	app.doc.division=division0
+	app.zoom=zoom0
+	app.pan_to(0)
+	await frames()
+
 func test():
 	root.size=Vector2i(390,844)
 	app=load("res://mobile.tscn").instantiate()
@@ -49,6 +86,7 @@ func test():
 	check(app.fixed_layout and not has("builder"),"Фиксированный вид")
 	check(d.data.notes.size()==69 and app.wave.size()>500,"Пример с музыкой")
 	await test_preview_open()
+	await test_portrait_bar()
 	app.seek_to(1.36)
 	await frames()
 	for dims in [Vector2i(390,844),Vector2i(320,568),Vector2i(375,812),Vector2i(768,1024),Vector2i(1024,768),Vector2i(844,390),Vector2i(740,360),Vector2i(568,320)]:
@@ -62,6 +100,7 @@ func test():
 		app.track_scroll=0
 		app.queue_redraw()
 		await frames()
+		if not wide: check_portrait_bar()
 		if app.scroll_limit()>=app.bar_height:
 			check(not has("addFX") and not has("rows") and not app.track_bar.has_area(),"Полоса за нижней границей таймлайна")
 			check(app.plot==app.track_view,"Сверху всю высоту занимают дорожки")

@@ -2,23 +2,23 @@
 extends RefCounted
 ## Native rendition of the original SWME workspace. One shared Core, audio clock and selection.
 const Core=preload("res://studio/core.gd")
-const BG=Color("040b1d")
-const SURF=Color("101a2a")
-const FIELD=Color("1c2b40")
-const DARK=Color("0a1424")
-const LINE=Color("26364b")
-const FG=Color("eef6ff")
-const MUTED=Color("a6bad0")
-const NOTE=Color("88deff")
-const EV=Color("62e9cf")
-const FX=Color("baaaff")
-const REV=Color("fbc06d")
+var BG=Color("040b1d")
+var SURF=Color("101a2a")
+var FIELD=Color("1c2b40")
+var DARK=Color("0a1424")
+var LINE=Color("26364b")
+var FG=Color("eef6ff")
+var MUTED=Color("a6bad0")
+var NOTE=Color("88deff")
+var EV=Color("62e9cf")
+var FX=Color("baaaff")
+var REV=Color("fbc06d")
 const PLAY=Color("ff788f")
-const SEL=Color("1d3b52")
-const HOVER=Color("263b51")
+var SEL=Color("1d3b52")
+var HOVER=Color("263b51")
 const DANGER=Color("ff8394")
 const MINT=Color("6dd6ad")
-const BLACK=Color("05203a")
+var BLACK=Color("05203a")
 const EVENTS=["SHAKE","FLASH","TEXT","NOTE_SPEED","NOTES_FLOW_LEFT","NOTES_FLOW_RIGHT","NOTES_BOUNCE_ON","NOTES_BOUNCE_OFF","CAMERA_BOB_ON","CAMERA_BOB_OFF","NOTES_WAVE_ON","NOTES_WAVE_OFF","NOTES_SPIN_ON","NOTES_SPIN_OFF","NOTE_PUSH_ON","NOTE_PUSH_OFF","BLACKOUT","BG_COLOR","DISCO","HUD_HIDE","HUD_SHOW"]
 const NAMES=["Тряска","Вспышка","Текст","Скорость","Поток ←","Поток →","Прыжки вкл","Прыжки выкл","Качание вкл","Качание выкл","Волна вкл","Волна выкл","Вращение вкл","Вращение выкл","Толчок вкл","Толчок выкл","Затемнение","Цвет фона","Диско","Скрыть HUD","Показать HUD"]
 const EFFECTS=["Волна","Глитч","Хроматик","Дуотон","Постеризация","Радиальное размытие","Инверсия","Телевизор","Полутон","Монохром","Пиксели","Финал","Пепел","Вода","Дред"]
@@ -140,6 +140,19 @@ func slider(r:Rect2,id,v):
 	h.draw_circle(Vector2(x+w*k,y),7,h.accent,true,-1,true)
 	h.hit(r,id)
 
+func style_field(line):
+	line.add_theme_color_override("font_color",FG)
+	line.add_theme_color_override("font_placeholder_color",MUTED)
+	line.add_theme_color_override("caret_color",FG)
+	line.add_theme_color_override("selection_color",SEL)
+	for state in ["normal","focus","read_only"]:
+		var style=h.style(FIELD,LINE if state!="focus" else h.accent,8)
+		style.content_margin_bottom=2
+		style.content_margin_top=2
+		style.content_margin_left=6
+		style.content_margin_right=5
+		line.add_theme_stylebox_override(state,style)
+
 func field(id:String,r:Rect2,value,caption="",item=null,placeholder=""):
 	if r.size.x<26 or r.size.y<18: return
 	if caption:
@@ -153,20 +166,10 @@ func field(id:String,r:Rect2,value,caption="",item=null,placeholder=""):
 		line.name="Field_"+id
 		line.add_theme_font_override("font",regular)
 		line.add_theme_font_size_override("font_size",12)
-		line.add_theme_color_override("font_color",FG)
-		line.add_theme_color_override("font_placeholder_color",MUTED)
-		line.add_theme_color_override("caret_color",FG)
-		line.add_theme_color_override("selection_color",SEL)
-		for state in ["normal","focus","read_only"]:
-			var style=h.style(FIELD,LINE if state!="focus" else h.accent,8)
-			style.content_margin_bottom=2
-			style.content_margin_top=2
-			style.content_margin_left=6
-			style.content_margin_right=5
-			line.add_theme_stylebox_override(state,style)
+		style_field(line)
 		line.placeholder_text=placeholder
 		line.select_all_on_focus=true
-		line.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL if (value is float or value is int) else LineEdit.KEYBOARD_TYPE_DEFAULT
+		if value is float or value is int: h.NumInput.attach(line,value)
 		line.text_submitted.connect(func(_text): line.release_focus())
 		line.focus_exited.connect(finish_field.bind(id))
 		line.gui_input.connect(field_key.bind(id))
@@ -206,7 +209,7 @@ func finish_field(id):
 	var d=h.doc
 	var c=d.data
 	var n=val.replace(",",".")
-	var v=n.to_float() if n.is_valid_float() else NAN
+	var v=h.NumInput.read(n,float(str(line.get_meta("initial"))))
 	var ok=false
 	if line.get_meta("rev")!=d.revision:
 		line.text=line.get_meta("initial")
@@ -684,7 +687,7 @@ func timeline_grid(y,top,px,right,bottom,note_height):
 		next_line=q+2.5
 		var whole=idx%h.doc.division==0
 		var measure=idx%(h.doc.division*4)==0
-		var col=Color("304861") if measure else (LINE if whole else Color("132136"))
+		var col=LINE.lerp(FG,0.20) if measure else (LINE if whole else Color(LINE,0.46))
 		if measure:
 			var ww=minf(right-q,(h.doc.time_at(beat+1)-t)*h.zoom)
 			h.draw_rect(Rect2(q,y+top,ww,note_height),Color(NOTE,0.03))
@@ -803,7 +806,7 @@ func object(o,lane):
 		if i<10:
 			rect=Rect2(mid-Vector2.ONE*size/2,Vector2.ONE*size).intersection(h.plot)
 			h.box(rect,color,5)
-			if rect.size.x>=size*0.5: h.arrow(mid,i,BLACK,minf(size*0.63,18))
+			if rect.size.x>=size*0.5: h.timeline_arrow(o,mid,i,BLACK,minf(size*0.63,18),rect)
 		else:
 			h.draw_colored_polygon(PackedVector2Array([mid+Vector2.UP*5,mid+Vector2.RIGHT*5,mid+Vector2.DOWN*5,mid+Vector2.LEFT*5]),color)
 			rect=Rect2(mid-Vector2.ONE*8,Vector2.ONE*16)
@@ -1080,7 +1083,7 @@ func stop_drag(g,p):
 			if h.drag_ready:
 				var rect=Rect2(h.gesture_start,p-h.gesture_start).abs().intersection(h.plot)
 				for item in h.targets:
-					if item.id=="object" and item.r.intersects(rect) and h.doc.index_of(item.value)<0:
+					if item.id=="object" and item.r.intersects(rect) and h.doc.accepts(item.value) and h.doc.index_of(item.value)<0:
 						h.doc.chosen.append(item.value)
 		_: return false
 	h.queue_redraw()
@@ -1101,6 +1104,7 @@ func context_menu(pos,hit):
 		t=hit.value.time
 	h.seek_to(t,false)
 	h.sheet(("Выделено   "+str(h.doc.chosen.size())+"    ·    " if picked else "")+h.stamp(t))
+	h.sheet_design="Объект на шкале" if picked else "Курсор на шкале"
 	if picked:
 		h.menu("Свойства",h.inspect_form)
 		h.menu("Копировать",h.doc.copy_selection)
@@ -1208,36 +1212,7 @@ func fill_selection():
 	h.notify(h.doc.message)
 
 func generator():
-	h.sheet("Генератор нот",func():
-		var a=h.num("a")
-		var b=h.num("b")
-		var step=h.num("step")
-		if not (a>=0 and b>a and b<=h.duration+0.001 and step>=0.0625 and step<=64):
-			return h.warn("Проверьте границы и шаг от 0,0625 до 64 долей.")
-		var d=h.doc
-		var first=ceil(d.beat_at(a)/step-0.000001)*step
-		var count=ceili((d.beat_at(b)-first)/step-0.000001)
-		if count<1 or count>5000: return h.warn("Выберите диапазон от 1 до 5000 позиций.")
-		var occupied={}
-		for n in d.data.notes: occupied[roundi(n.time*1000000)]=true
-		var notes=d.data.notes.duplicate()
-		for i in count:
-			var t=d.time_at(first+i*step)
-			if t<0 or occupied.has(roundi(t*1000000)): continue
-			var k=["LEFT","UP","RIGHT","DOWN"][i%4]
-			if d.rules.has("note.add"): k=Core.reflected(k,d.rules["note.add"])
-			notes.append({"time":t,"type":k})
-		if notes.size()==d.data.notes.size(): return h.warn("Все позиции уже заняты.")
-		return d.replace_tracks(notes,d.data.events)
-	,"Добавить")
-	h.info("Цикл ← ↑ → ↓ по карте темпа. Занятые позиции пропускаются.")
-	h.menu("По частотам и атакам",h.attack_form)
-	h.menu("Записать тапами",h.start_take)
-	if not h.compact and not OS.has_feature("mobile"):
-		h.menu("Заполнить паузы в выделении · от 3 нот",fill_selection)
-	h.entry("a","От, с",snappedf(h.time,0.000001))
-	h.entry("b","До, с",snappedf(h.duration,0.000001))
-	h.entry("step","Шаг в долях",1.0)
+	h.work.ops.operation("sequence")
 
 func suggest_tempo():
 	if h.wave.size()<120 or h.duration<3:

@@ -1,0 +1,1695 @@
+[gd_scene format=3 uid="uid://ngyccxhlpyfe"]
+
+[ext_resource type="Script" uid="uid://bigq46j8v3mrp" path="res://studio/designer.gd" id="1"]
+[ext_resource type="Script" uid="uid://dy34b4mxnm5iy" path="res://studio/design_part.gd" id="2"]
+
+[node name="PHASE" type="Control" unique_id=1389211911]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 390.0
+offset_bottom = 844.0
+script = ExtResource("1")
+mobile = true
+phase = true
+metadata/_edit_lock_ = true
+
+[node name="Телефон" type="Control" parent="." unique_id=552394658]
+anchors_preset = 0
+offset_left = 5.0
+offset_top = 48.0
+offset_right = 385.0
+offset_bottom = 839.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "profile"
+slot = "Phone"
+home = Rect2(5, 48, 380, 791)
+metadata/_edit_lock_ = true
+
+[node name="Транспорт" type="Control" parent="Телефон" unique_id=1531935960]
+anchors_preset = 0
+offset_right = 380.0
+offset_bottom = 67.893
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "deck"
+home = Rect2(0, 0, 380, 67.893)
+
+[node name="Логотип" type="Control" parent="Телефон/Транспорт" unique_id=1613116413]
+anchors_preset = 0
+anchor_left = 0.021164
+anchor_right = 0.2751323
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "brand"
+home = Rect2(8.042, 0, 96.508, 67.893)
+
+[node name="В начало" type="Control" parent="Телефон/Транспорт" unique_id=857587166]
+anchors_preset = 0
+anchor_left = 0.2744974
+anchor_right = 0.3538624
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "start"
+home = Rect2(104.309, 0, 30.159, 67.893)
+
+[node name="Пуск" type="Control" parent="Телефон/Транспорт" unique_id=1075307658]
+layout_mode = 1
+anchor_left = 0.3617989
+anchor_right = 0.4782011
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "play"
+home = Rect2(137.484, 0, 44.233, 67.893)
+
+[node name="Время" type="Control" parent="Телефон/Транспорт" unique_id=1967982457]
+anchors_preset = 0
+anchor_left = 0.4993651
+anchor_top = 0.3153846
+anchor_right = 0.8333333
+anchor_bottom = 0.6846154
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clock"
+home = Rect2(189.759, 21.412, 126.908, 25.068)
+
+[node name="Отменить" type="Control" parent="Телефон/Транспорт" unique_id=526983463]
+anchors_preset = 0
+anchor_left = 0.7936508
+anchor_top = 0.2846154
+anchor_right = 0.8677249
+anchor_bottom = 0.7153846
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "undo"
+home = Rect2(301.587, 19.323, 28.148, 29.246)
+
+[node name="Повторить" type="Control" parent="Телефон/Транспорт" unique_id=1360139978]
+anchors_preset = 0
+anchor_left = 0.8888889
+anchor_top = 0.2846154
+anchor_right = 0.962963
+anchor_bottom = 0.7153846
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "redo"
+home = Rect2(337.778, 19.323, 28.148, 29.246)
+
+[node name="Файлы" type="Control" parent="Телефон" unique_id=906415424]
+anchors_preset = 0
+offset_top = 730.651
+offset_right = 122.0
+offset_bottom = 791.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Файлы"
+slot = "btn-files"
+home = Rect2(0, 730.651, 122, 60.35)
+
+[node name="Превью" type="Control" parent="Телефон" unique_id=67312615]
+anchors_preset = 0
+offset_left = 129.0
+offset_top = 730.651
+offset_right = 251.0
+offset_bottom = 791.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Превью"
+slot = "btn-preview"
+home = Rect2(129, 730.651, 122, 60.35)
+
+[node name="Экспорт" type="Control" parent="Телефон" unique_id=2102226380]
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 730.651
+offset_right = 380.0
+offset_bottom = 791.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Экспорт"
+primary = true
+slot = "btn-export"
+home = Rect2(258, 730.651, 122, 60.35)
+
+[node name="Секвенсор" type="Control" parent="Телефон" unique_id=1902897452]
+anchors_preset = 0
+offset_top = 74.893
+offset_right = 380.0
+offset_bottom = 723.65
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "score"
+home = Rect2(0, 74.893, 380, 648.757)
+
+[node name="Кисть" type="Control" parent="Телефон/Секвенсор" unique_id=2089042797]
+anchors_preset = 0
+anchor_left = 0.0185185
+anchor_top = 0.0116099
+anchor_right = 0.0899471
+anchor_bottom = 0.0534056
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "pen"
+home = Rect2(7.037, 7.532, 27.143, 27.115)
+
+[node name="Выделение" type="Control" parent="Телефон/Секвенсор" unique_id=1547958029]
+anchors_preset = 0
+anchor_left = 0.1005291
+anchor_top = 0.0116099
+anchor_right = 0.1719577
+anchor_bottom = 0.0534056
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "select"
+home = Rect2(38.201, 7.532, 27.143, 27.115)
+
+[node name="Панорама" type="Control" parent="Телефон/Секвенсор" unique_id=1681953815]
+anchors_preset = 0
+anchor_left = 0.1825397
+anchor_top = 0.0116099
+anchor_right = 0.2539683
+anchor_bottom = 0.0534056
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "grab"
+home = Rect2(69.365, 7.532, 27.143, 27.115)
+
+[node name="Привязка" type="Control" parent="Телефон/Секвенсор" unique_id=1198988147]
+anchors_preset = 0
+anchor_left = 0.2698413
+anchor_top = 0.0092879
+anchor_right = 0.3571429
+anchor_bottom = 0.0557276
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "magnet"
+home = Rect2(102.54, 6.026, 33.175, 30.128)
+
+[node name="Деление сетки" type="Control" parent="Телефон/Секвенсор" unique_id=1205647372]
+anchors_preset = 0
+anchor_left = 0.3703704
+anchor_top = 0.0092879
+anchor_right = 0.4920635
+anchor_bottom = 0.0557276
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "division"
+home = Rect2(140.741, 6.026, 46.243, 30.128)
+
+[node name="Весь трек" type="Control" parent="Телефон/Секвенсор" unique_id=1253480024]
+anchors_preset = 0
+anchor_left = 0.9126984
+anchor_top = 0.0123839
+anchor_right = 0.9814815
+anchor_bottom = 0.0526316
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "fit"
+home = Rect2(346.825, 8.034, 26.138, 26.111)
+
+[node name="Приблизить" type="Control" parent="Телефон/Секвенсор" unique_id=1700290119]
+anchors_preset = 0
+anchor_left = 0.8280423
+anchor_top = 0.0123839
+anchor_right = 0.8968254
+anchor_bottom = 0.0526316
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "plus"
+home = Rect2(314.656, 8.034, 26.138, 26.111)
+
+[node name="Отдалить" type="Control" parent="Телефон/Секвенсор" unique_id=976940836]
+anchors_preset = 0
+anchor_left = 0.7486772
+anchor_top = 0.0123839
+anchor_right = 0.8174603
+anchor_bottom = 0.0526316
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "minus"
+home = Rect2(284.497, 8.034, 26.138, 26.111)
+
+[node name="Поток" type="Control" parent="Телефон/Секвенсор" unique_id=982281884]
+anchors_preset = 0
+anchor_left = 0.5132275
+anchor_top = 0.0092879
+anchor_right = 0.5952381
+anchor_bottom = 0.0557276
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "view"
+home = Rect2(195.026, 6.026, 31.164, 30.128)
+
+[node name="Аудио" type="Control" parent="Телефон/Секвенсор" unique_id=193866913]
+anchors_preset = 0
+anchor_top = 0.1130031
+anchor_right = 0.1031746
+anchor_bottom = 0.2250031
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "audio"
+home = Rect2(0, 73.312, 39.206, 72.661)
+
+[node name="Время и такты" type="Control" parent="Телефон/Секвенсор" unique_id=1168913962]
+anchors_preset = 0
+anchor_top = 0.0650155
+anchor_right = 0.1031746
+anchor_bottom = 0.1130031
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clockMode"
+home = Rect2(0, 42.179, 39.206, 31.132)
+
+[node name="Дорожка Вверх влево" type="Control" parent="Телефон/Секвенсор" unique_id=1958201833]
+anchors_preset = 0
+anchor_top = 0.2250031
+anchor_right = 0.1031746
+anchor_bottom = 0.2887025
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane0"
+home = Rect2(0, 145.972, 39.206, 41.325)
+
+[node name="Дорожка Вверх" type="Control" parent="Телефон/Секвенсор" unique_id=1382676916]
+anchors_preset = 0
+anchor_top = 0.2887025
+anchor_right = 0.1031746
+anchor_bottom = 0.3524019
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane1"
+home = Rect2(0, 187.298, 39.206, 41.325)
+
+[node name="Дорожка Вверх вправо" type="Control" parent="Телефон/Секвенсор" unique_id=1091595297]
+anchors_preset = 0
+anchor_top = 0.3524019
+anchor_right = 0.1031746
+anchor_bottom = 0.4161013
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane2"
+home = Rect2(0, 228.623, 39.206, 41.325)
+
+[node name="Дорожка Влево" type="Control" parent="Телефон/Секвенсор" unique_id=795165506]
+anchors_preset = 0
+anchor_top = 0.4161013
+anchor_right = 0.1031746
+anchor_bottom = 0.4798007
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane3"
+home = Rect2(0, 269.949, 39.206, 41.325)
+
+[node name="Дорожка Вправо" type="Control" parent="Телефон/Секвенсор" unique_id=393154277]
+anchors_preset = 0
+anchor_top = 0.4798007
+anchor_right = 0.1031746
+anchor_bottom = 0.5435001
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane4"
+home = Rect2(0, 311.274, 39.206, 41.325)
+
+[node name="Дорожка Вниз влево" type="Control" parent="Телефон/Секвенсор" unique_id=901239203]
+anchors_preset = 0
+anchor_top = 0.5435001
+anchor_right = 0.1031746
+anchor_bottom = 0.6071995
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane5"
+home = Rect2(0, 352.6, 39.206, 41.325)
+
+[node name="Дорожка Вниз" type="Control" parent="Телефон/Секвенсор" unique_id=914162138]
+anchors_preset = 0
+anchor_top = 0.6071995
+anchor_right = 0.1031746
+anchor_bottom = 0.670899
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane6"
+home = Rect2(0, 393.925, 39.206, 41.325)
+
+[node name="Дорожка Вниз вправо" type="Control" parent="Телефон/Секвенсор" unique_id=1305587086]
+anchors_preset = 0
+anchor_top = 0.670899
+anchor_right = 0.1031746
+anchor_bottom = 0.7345984
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane7"
+home = Rect2(0, 435.251, 39.206, 41.325)
+
+[node name="Дорожка Реверс" type="Control" parent="Телефон/Секвенсор" unique_id=231493502]
+anchors_preset = 0
+anchor_top = 0.7345984
+anchor_right = 0.1031746
+anchor_bottom = 0.7982978
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane8"
+home = Rect2(0, 476.576, 39.206, 41.325)
+
+[node name="Дорожка События" type="Control" parent="Телефон/Секвенсор" unique_id=1282861829]
+anchors_preset = 0
+anchor_top = 0.7982978
+anchor_right = 0.1031746
+anchor_bottom = 0.8619972
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane9"
+home = Rect2(0, 517.901, 39.206, 41.325)
+
+[node name="Дорожка Эффекты" type="Control" parent="Телефон/Секвенсор" unique_id=1367160670]
+anchors_preset = 0
+anchor_top = 0.8619972
+anchor_right = 0.1031746
+anchor_bottom = 0.9256966
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane10"
+home = Rect2(0, 559.227, 39.206, 41.325)
+
+[node name="Телефон горизонтально" type="Control" parent="." unique_id=1183422337]
+anchors_preset = 0
+offset_left = 5.0
+offset_top = 48.0
+offset_right = 839.0
+offset_bottom = 385.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "profile"
+slot = "PhoneWide"
+home = Rect2(5, 48, 834, 337)
+metadata/_edit_lock_ = true
+
+[node name="Транспорт" type="Control" parent="Телефон горизонтально" unique_id=82461893]
+anchors_preset = 0
+offset_right = 834.0
+offset_bottom = 56.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "deck"
+home = Rect2(0, 0, 834, 56)
+
+[node name="Логотип" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=626310817]
+anchors_preset = 0
+anchor_left = 0.0096154
+anchor_right = 0.1478365
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "brand"
+home = Rect2(8.019, 0, 115.276, 56)
+
+[node name="Название трека" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=479740938]
+anchors_preset = 0
+anchor_left = 0.2304327
+anchor_top = 0.1296296
+anchor_right = 0.4045673
+anchor_bottom = 0.8703704
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "track"
+home = Rect2(192.181, 7.259, 145.228, 41.481)
+
+[node name="В начало" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=1348169781]
+anchors_preset = 0
+anchor_left = 0.4217067
+anchor_top = 0.1296296
+anchor_right = 0.4601683
+anchor_bottom = 0.8703704
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "start"
+home = Rect2(351.703, 7.259, 32.077, 41.481)
+
+[node name="Следующий такт" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=1694606904]
+anchors_preset = 0
+anchor_left = 0.520601
+anchor_top = 0.1296296
+anchor_right = 0.5590625
+anchor_bottom = 0.8703704
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "end"
+home = Rect2(434.181, 7.259, 32.077, 41.481)
+
+[node name="Пуск" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=1017169870]
+anchors_preset = 0
+anchor_left = 0.4696154
+anchor_top = 0.18
+anchor_right = 0.5111538
+anchor_bottom = 0.82
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "play"
+home = Rect2(391.659, 10.08, 34.643, 35.84)
+
+[node name="Время" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=2051270014]
+anchors_preset = 0
+anchor_left = 0.5721154
+anchor_top = 0.2222222
+anchor_right = 0.6875
+anchor_bottom = 0.7777778
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clock"
+home = Rect2(477.144, 12.444, 96.231, 31.111)
+
+[node name="Скорость" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=1117765028]
+anchors_preset = 0
+anchor_left = 0.6971154
+anchor_top = 0.2222222
+anchor_right = 0.7560096
+anchor_bottom = 0.7777778
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "rate"
+home = Rect2(581.394, 12.444, 49.118, 31.111)
+
+[node name="Отменить" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=514383767]
+anchors_preset = 0
+anchor_left = 0.8942308
+anchor_top = 0.2037037
+anchor_right = 0.9326923
+anchor_bottom = 0.7962963
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "undo"
+home = Rect2(745.788, 11.407, 32.077, 33.185)
+
+[node name="Повторить" type="Control" parent="Телефон горизонтально/Транспорт" unique_id=1334537073]
+anchors_preset = 0
+anchor_left = 0.9411058
+anchor_top = 0.2037037
+anchor_right = 0.9795673
+anchor_bottom = 0.7962963
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "redo"
+home = Rect2(784.882, 11.407, 32.077, 33.185)
+
+[node name="Секвенсор" type="Control" parent="Телефон горизонтально" unique_id=1758681266]
+anchors_preset = 0
+offset_top = 62.0
+offset_right = 834.0
+offset_bottom = 337.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "score"
+home = Rect2(0, 62, 834, 275)
+
+[node name="Заголовок" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=361558731]
+anchors_preset = 0
+anchor_left = 0.0192308
+anchor_top = 0.021978
+anchor_right = 0.1706731
+anchor_bottom = 0.1391941
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "heading"
+home = Rect2(16.038, 6.044, 126.303, 32.234)
+
+[node name="Кисть" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1771736406]
+anchors_preset = 0
+anchor_left = 0.1935096
+anchor_top = 0.021978
+anchor_right = 0.2319712
+anchor_bottom = 0.1391941
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "pen"
+home = Rect2(161.387, 6.044, 32.077, 32.234)
+
+[node name="Выделение" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=326716672]
+anchors_preset = 0
+anchor_left = 0.2367788
+anchor_top = 0.021978
+anchor_right = 0.2752404
+anchor_bottom = 0.1391941
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "select"
+home = Rect2(197.474, 6.044, 32.077, 32.234)
+
+[node name="Панорама" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1419750751]
+anchors_preset = 0
+anchor_left = 0.2800481
+anchor_top = 0.021978
+anchor_right = 0.3185096
+anchor_bottom = 0.1391941
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "grab"
+home = Rect2(233.56, 6.044, 32.077, 32.234)
+
+[node name="Привязка" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=274944301]
+anchors_preset = 0
+anchor_left = 0.3377404
+anchor_top = 0.025641
+anchor_right = 0.4663462
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "magnet"
+home = Rect2(281.675, 7.051, 107.257, 30.22)
+
+[node name="Деление сетки" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1130755226]
+anchors_preset = 0
+anchor_left = 0.4723558
+anchor_top = 0.025641
+anchor_right = 0.5276442
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "division"
+home = Rect2(393.945, 7.051, 46.111, 30.22)
+
+[node name="Весь трек" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=373738589]
+anchors_preset = 0
+anchor_left = 0.9459135
+anchor_top = 0.025641
+anchor_right = 0.9819712
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "fit"
+home = Rect2(788.892, 7.051, 30.072, 30.22)
+
+[node name="Приблизить" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=191016219]
+anchors_preset = 0
+anchor_left = 0.9026442
+anchor_top = 0.025641
+anchor_right = 0.9387019
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "plus"
+home = Rect2(752.805, 7.051, 30.072, 30.22)
+
+[node name="Отдалить" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=2139703022]
+anchors_preset = 0
+anchor_left = 0.7980769
+anchor_top = 0.025641
+anchor_right = 0.8341346
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "minus"
+home = Rect2(665.596, 7.051, 30.072, 30.22)
+
+[node name="Поток" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1562226097]
+anchors_preset = 0
+anchor_left = 0.5372596
+anchor_top = 0.025641
+anchor_right = 0.6514423
+anchor_bottom = 0.1355311
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "view"
+home = Rect2(448.075, 7.051, 95.228, 30.22)
+
+[node name="Аудио" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=308066745]
+anchors_preset = 0
+anchor_top = 0.2527473
+anchor_right = 0.1286058
+anchor_bottom = 0.3919414
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "audio"
+home = Rect2(0, 69.505, 107.257, 38.278)
+
+[node name="Время и такты" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1486900800]
+anchors_preset = 0
+anchor_top = 0.1611722
+anchor_right = 0.1286058
+anchor_bottom = 0.2527473
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clockMode"
+home = Rect2(0, 44.322, 107.257, 25.183)
+
+[node name="Дорожка Вверх влево" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1807306686]
+anchors_preset = 0
+anchor_top = 0.3919414
+anchor_right = 0.1286058
+anchor_bottom = 0.4355644
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane0"
+home = Rect2(0, 107.784, 107.257, 11.996)
+
+[node name="Дорожка Вверх" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=117655815]
+anchors_preset = 0
+anchor_top = 0.4355644
+anchor_right = 0.1286058
+anchor_bottom = 0.4791875
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane1"
+home = Rect2(0, 119.78, 107.257, 11.996)
+
+[node name="Дорожка Вверх вправо" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1425862623]
+anchors_preset = 0
+anchor_top = 0.4791875
+anchor_right = 0.1286058
+anchor_bottom = 0.5228105
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane2"
+home = Rect2(0, 131.777, 107.257, 11.996)
+
+[node name="Дорожка Влево" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1672310996]
+anchors_preset = 0
+anchor_top = 0.5228105
+anchor_right = 0.1286058
+anchor_bottom = 0.5664336
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane3"
+home = Rect2(0, 143.773, 107.257, 11.996)
+
+[node name="Дорожка Вправо" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=835398140]
+anchors_preset = 0
+anchor_top = 0.5664336
+anchor_right = 0.1286058
+anchor_bottom = 0.6100566
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane4"
+home = Rect2(0, 155.769, 107.257, 11.996)
+
+[node name="Дорожка Вниз влево" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=70767242]
+anchors_preset = 0
+anchor_top = 0.6100566
+anchor_right = 0.1286058
+anchor_bottom = 0.6536797
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane5"
+home = Rect2(0, 167.766, 107.257, 11.996)
+
+[node name="Дорожка Вниз" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=144209980]
+anchors_preset = 0
+anchor_top = 0.6536797
+anchor_right = 0.1286058
+anchor_bottom = 0.6973027
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane6"
+home = Rect2(0, 179.762, 107.257, 11.996)
+
+[node name="Дорожка Вниз вправо" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1581565435]
+anchors_preset = 0
+anchor_top = 0.6973027
+anchor_right = 0.1286058
+anchor_bottom = 0.7409257
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane7"
+home = Rect2(0, 191.758, 107.257, 11.996)
+
+[node name="Дорожка Реверс" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=79659616]
+anchors_preset = 0
+anchor_top = 0.7409257
+anchor_right = 0.1286058
+anchor_bottom = 0.7845488
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane8"
+home = Rect2(0, 203.755, 107.257, 11.996)
+
+[node name="Дорожка События" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1091910361]
+anchors_preset = 0
+anchor_top = 0.7845488
+anchor_right = 0.1286058
+anchor_bottom = 0.8281718
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane9"
+home = Rect2(0, 215.751, 107.257, 11.996)
+
+[node name="Дорожка Эффекты" type="Control" parent="Телефон горизонтально/Секвенсор" unique_id=1427429036]
+anchors_preset = 0
+anchor_top = 0.8281718
+anchor_right = 0.1286058
+anchor_bottom = 0.8717949
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane10"
+home = Rect2(0, 227.747, 107.257, 11.996)
+
+[node name="Планшет" type="Control" parent="." unique_id=1910817440]
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 60.0
+offset_right = 758.0
+offset_bottom = 1014.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "profile"
+slot = "Tablet"
+home = Rect2(10, 60, 748, 954)
+metadata/_edit_lock_ = true
+
+[node name="Транспорт" type="Control" parent="Планшет" unique_id=1372295955]
+anchors_preset = 0
+offset_right = 748.0
+offset_bottom = 82.136
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "deck"
+home = Rect2(0, 0, 748, 82.136)
+
+[node name="Логотип" type="Control" parent="Планшет/Транспорт" unique_id=1407513905]
+anchors_preset = 0
+anchor_left = 0.0107239
+anchor_right = 0.1648794
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "brand"
+home = Rect2(8.021, 0, 115.308, 82.136)
+
+[node name="Название трека" type="Control" parent="Планшет/Транспорт" unique_id=1575131125]
+anchors_preset = 0
+anchor_left = 0.269437
+anchor_top = 0.25
+anchor_right = 0.3949062
+anchor_bottom = 0.75
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "track"
+home = Rect2(201.539, 20.534, 93.851, 41.068)
+
+[node name="В начало" type="Control" parent="Планшет/Транспорт" unique_id=1900342899]
+anchors_preset = 0
+anchor_left = 0.4140214
+anchor_top = 0.25
+anchor_right = 0.4569169
+anchor_bottom = 0.75
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "start"
+home = Rect2(309.688, 20.534, 32.086, 41.068)
+
+[node name="Следующий такт" type="Control" parent="Планшет/Транспорт" unique_id=961808816]
+anchors_preset = 0
+anchor_left = 0.5243164
+anchor_top = 0.25
+anchor_right = 0.5672118
+anchor_bottom = 0.75
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "end"
+home = Rect2(392.189, 20.534, 32.086, 41.068)
+
+[node name="Пуск" type="Control" parent="Планшет/Транспорт" unique_id=1342394658]
+anchors_preset = 0
+anchor_left = 0.4624665
+anchor_top = 0.2375
+anchor_right = 0.5187668
+anchor_bottom = 0.7625
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "play"
+home = Rect2(345.925, 19.507, 42.113, 43.121)
+
+[node name="Время" type="Control" parent="Планшет/Транспорт" unique_id=2080334978]
+anchors_preset = 0
+anchor_left = 0.5817694
+anchor_top = 0.3125
+anchor_right = 0.7104558
+anchor_bottom = 0.6875
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clock"
+home = Rect2(435.164, 25.667, 96.257, 30.801)
+
+[node name="Скорость" type="Control" parent="Планшет/Транспорт" unique_id=935174076]
+anchors_preset = 0
+anchor_left = 0.7211796
+anchor_top = 0.3125
+anchor_right = 0.7868633
+anchor_bottom = 0.6875
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "rate"
+home = Rect2(539.442, 25.667, 49.131, 30.801)
+
+[node name="Отменить" type="Control" parent="Планшет/Транспорт" unique_id=754121329]
+anchors_preset = 0
+anchor_left = 0.8820375
+anchor_top = 0.3
+anchor_right = 0.924933
+anchor_bottom = 0.7
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "undo"
+home = Rect2(659.764, 24.641, 32.086, 32.854)
+
+[node name="Повторить" type="Control" parent="Планшет/Транспорт" unique_id=264691007]
+anchors_preset = 0
+anchor_left = 0.9343164
+anchor_top = 0.3
+anchor_right = 0.9772118
+anchor_bottom = 0.7
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "redo"
+home = Rect2(698.869, 24.641, 32.086, 32.854)
+
+[node name="Файлы" type="Control" parent="Планшет" unique_id=1165137420]
+anchors_preset = 0
+offset_top = 880.99
+offset_right = 244.667
+offset_bottom = 954.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Файлы"
+slot = "btn-files"
+home = Rect2(0, 880.99, 244.667, 73.01)
+
+[node name="Превью" type="Control" parent="Планшет" unique_id=1122886949]
+anchors_preset = 0
+offset_left = 251.667
+offset_top = 880.99
+offset_right = 496.333
+offset_bottom = 954.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Превью"
+slot = "btn-preview"
+home = Rect2(251.667, 880.99, 244.667, 73.01)
+
+[node name="Экспорт" type="Control" parent="Планшет" unique_id=1004581548]
+anchors_preset = 0
+offset_left = 503.333
+offset_top = 880.99
+offset_right = 748.0
+offset_bottom = 954.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Экспорт"
+primary = true
+slot = "btn-export"
+home = Rect2(503.333, 880.99, 244.667, 73.01)
+
+[node name="Секвенсор" type="Control" parent="Планшет" unique_id=420108851]
+anchors_preset = 0
+offset_top = 89.136
+offset_right = 748.0
+offset_bottom = 873.99
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "score"
+home = Rect2(0, 89.136, 748, 784.854)
+
+[node name="Заголовок" type="Control" parent="Планшет/Секвенсор" unique_id=1444279437]
+anchors_preset = 0
+anchor_left = 0.0214477
+anchor_top = 0.0147059
+anchor_right = 0.1903485
+anchor_bottom = 0.0556266
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "heading"
+home = Rect2(16.043, 11.542, 126.338, 32.117)
+
+[node name="Кисть" type="Control" parent="Планшет/Секвенсор" unique_id=1262310435]
+anchors_preset = 0
+anchor_left = 0.2158177
+anchor_top = 0.0147059
+anchor_right = 0.2587131
+anchor_bottom = 0.0556266
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "pen"
+home = Rect2(161.432, 11.542, 32.086, 32.117)
+
+[node name="Выделение" type="Control" parent="Планшет/Секвенсор" unique_id=154353097]
+anchors_preset = 0
+anchor_left = 0.2640751
+anchor_top = 0.0147059
+anchor_right = 0.3069705
+anchor_bottom = 0.0556266
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "select"
+home = Rect2(197.528, 11.542, 32.086, 32.117)
+
+[node name="Панорама" type="Control" parent="Планшет/Секвенсор" unique_id=120455486]
+anchors_preset = 0
+anchor_left = 0.3123324
+anchor_top = 0.0147059
+anchor_right = 0.3552279
+anchor_bottom = 0.0556266
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "grab"
+home = Rect2(233.625, 11.542, 32.086, 32.117)
+
+[node name="Привязка" type="Control" parent="Планшет/Секвенсор" unique_id=949891343]
+anchors_preset = 0
+anchor_left = 0.3766756
+anchor_top = 0.0159847
+anchor_right = 0.4209115
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "magnet"
+home = Rect2(281.753, 12.546, 33.088, 30.11)
+
+[node name="Деление сетки" type="Control" parent="Планшет/Секвенсор" unique_id=1781358191]
+anchors_preset = 0
+anchor_left = 0.4276139
+anchor_top = 0.0159847
+anchor_right = 0.4892761
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "division"
+home = Rect2(319.855, 12.546, 46.123, 30.11)
+
+[node name="Весь трек" type="Control" parent="Планшет/Секвенсор" unique_id=1498692627]
+anchors_preset = 0
+anchor_left = 0.9396783
+anchor_top = 0.0159847
+anchor_right = 0.9798928
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "fit"
+home = Rect2(702.879, 12.546, 30.08, 30.11)
+
+[node name="Приблизить" type="Control" parent="Планшет/Секвенсор" unique_id=993033083]
+anchors_preset = 0
+anchor_left = 0.8914209
+anchor_top = 0.0159847
+anchor_right = 0.9316354
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "plus"
+home = Rect2(666.783, 12.546, 30.08, 30.11)
+
+[node name="Отдалить" type="Control" parent="Планшет/Секвенсор" unique_id=1555153203]
+anchors_preset = 0
+anchor_left = 0.7747989
+anchor_top = 0.0159847
+anchor_right = 0.8150134
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "minus"
+home = Rect2(579.55, 12.546, 30.08, 30.11)
+
+[node name="Поток" type="Control" parent="Планшет/Секвенсор" unique_id=590262926]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.0159847
+anchor_right = 0.6273458
+anchor_bottom = 0.0543478
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "view"
+home = Rect2(374, 12.546, 95.255, 30.11)
+
+[node name="Аудио" type="Control" parent="Планшет/Секвенсор" unique_id=2089930537]
+anchors_preset = 0
+anchor_top = 0.1099744
+anchor_right = 0.1434316
+anchor_bottom = 0.2219744
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "audio"
+home = Rect2(0, 86.314, 107.287, 87.904)
+
+[node name="Время и такты" type="Control" parent="Планшет/Секвенсор" unique_id=680938513]
+anchors_preset = 0
+anchor_top = 0.0703325
+anchor_right = 0.1434316
+anchor_bottom = 0.1099744
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clockMode"
+home = Rect2(0, 55.201, 107.287, 31.113)
+
+[node name="Дорожка Вверх влево" type="Control" parent="Планшет/Секвенсор" unique_id=466058171]
+anchors_preset = 0
+anchor_top = 0.2219744
+anchor_right = 0.1434316
+anchor_bottom = 0.2871239
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane0"
+home = Rect2(0, 174.218, 107.287, 51.133)
+
+[node name="Дорожка Вверх" type="Control" parent="Планшет/Секвенсор" unique_id=148441893]
+anchors_preset = 0
+anchor_top = 0.2871239
+anchor_right = 0.1434316
+anchor_bottom = 0.3522734
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane1"
+home = Rect2(0, 225.35, 107.287, 51.133)
+
+[node name="Дорожка Вверх вправо" type="Control" parent="Планшет/Секвенсор" unique_id=975831129]
+anchors_preset = 0
+anchor_top = 0.3522734
+anchor_right = 0.1434316
+anchor_bottom = 0.4174229
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane2"
+home = Rect2(0, 276.483, 107.287, 51.133)
+
+[node name="Дорожка Влево" type="Control" parent="Планшет/Секвенсор" unique_id=1637668836]
+anchors_preset = 0
+anchor_top = 0.4174229
+anchor_right = 0.1434316
+anchor_bottom = 0.4825724
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane3"
+home = Rect2(0, 327.616, 107.287, 51.133)
+
+[node name="Дорожка Вправо" type="Control" parent="Планшет/Секвенсор" unique_id=1462707717]
+anchors_preset = 0
+anchor_top = 0.4825724
+anchor_right = 0.1434316
+anchor_bottom = 0.5477219
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane4"
+home = Rect2(0, 378.749, 107.287, 51.133)
+
+[node name="Дорожка Вниз влево" type="Control" parent="Планшет/Секвенсор" unique_id=1269987505]
+anchors_preset = 0
+anchor_top = 0.5477219
+anchor_right = 0.1434316
+anchor_bottom = 0.6128714
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane5"
+home = Rect2(0, 429.882, 107.287, 51.133)
+
+[node name="Дорожка Вниз" type="Control" parent="Планшет/Секвенсор" unique_id=631015629]
+anchors_preset = 0
+anchor_top = 0.6128714
+anchor_right = 0.1434316
+anchor_bottom = 0.6780209
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane6"
+home = Rect2(0, 481.015, 107.287, 51.133)
+
+[node name="Дорожка Вниз вправо" type="Control" parent="Планшет/Секвенсор" unique_id=234517642]
+anchors_preset = 0
+anchor_top = 0.6780209
+anchor_right = 0.1434316
+anchor_bottom = 0.7431704
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane7"
+home = Rect2(0, 532.148, 107.287, 51.133)
+
+[node name="Дорожка Реверс" type="Control" parent="Планшет/Секвенсор" unique_id=2139670853]
+anchors_preset = 0
+anchor_top = 0.7431704
+anchor_right = 0.1434316
+anchor_bottom = 0.8083199
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane8"
+home = Rect2(0, 583.281, 107.287, 51.133)
+
+[node name="Дорожка События" type="Control" parent="Планшет/Секвенсор" unique_id=1059465237]
+anchors_preset = 0
+anchor_top = 0.8083199
+anchor_right = 0.1434316
+anchor_bottom = 0.8734694
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane9"
+home = Rect2(0, 634.413, 107.287, 51.133)
+
+[node name="Дорожка Эффекты" type="Control" parent="Планшет/Секвенсор" unique_id=703136005]
+anchors_preset = 0
+anchor_top = 0.8734694
+anchor_right = 0.1434316
+anchor_bottom = 0.9386189
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane10"
+home = Rect2(0, 685.546, 107.287, 51.133)
+
+[node name="Планшет горизонтально" type="Control" parent="." unique_id=1433476650]
+anchors_preset = 0
+offset_left = 10.0
+offset_top = 60.0
+offset_right = 1014.0
+offset_bottom = 758.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "profile"
+slot = "TabletWide"
+home = Rect2(10, 60, 1004, 698)
+metadata/_edit_lock_ = true
+
+[node name="Транспорт" type="Control" parent="Планшет горизонтально" unique_id=1810048088]
+anchors_preset = 0
+offset_right = 730.5
+offset_bottom = 61.92
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "deck"
+home = Rect2(0, 0, 730.5, 61.92)
+
+[node name="Логотип" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=926552498]
+anchors_preset = 0
+anchor_left = 0.010989
+anchor_right = 0.168956
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "brand"
+home = Rect2(8.027, 0, 115.395, 61.92)
+
+[node name="Название трека" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=976572838]
+anchors_preset = 0
+anchor_left = 0.1950549
+anchor_top = 0.1610169
+anchor_right = 0.3923077
+anchor_bottom = 0.8389831
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "track"
+home = Rect2(142.488, 9.97, 144.093, 41.98)
+
+[node name="В начало" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=1971445083]
+anchors_preset = 0
+anchor_left = 0.4118956
+anchor_top = 0.1610169
+anchor_right = 0.4558516
+anchor_bottom = 0.8389831
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "start"
+home = Rect2(300.89, 9.97, 32.11, 41.98)
+
+[node name="Следующий такт" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=604728401]
+anchors_preset = 0
+anchor_left = 0.5249176
+anchor_top = 0.1610169
+anchor_right = 0.5688736
+anchor_bottom = 0.8389831
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "end"
+home = Rect2(383.452, 9.97, 32.11, 41.98)
+
+[node name="Пуск" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=1613910151]
+anchors_preset = 0
+anchor_left = 0.4644505
+anchor_top = 0.18
+anchor_right = 0.5163187
+anchor_bottom = 0.82
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "play"
+home = Rect2(339.281, 11.146, 37.89, 39.629)
+
+[node name="Время" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=362393991]
+anchors_preset = 0
+anchor_left = 0.5837912
+anchor_top = 0.2457627
+anchor_right = 0.7156593
+anchor_bottom = 0.7542373
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clock"
+home = Rect2(426.459, 15.218, 96.33, 31.485)
+
+[node name="Скорость" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=284327730]
+anchors_preset = 0
+anchor_left = 0.7266484
+anchor_top = 0.2457627
+anchor_right = 0.793956
+anchor_bottom = 0.7542373
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "rate"
+home = Rect2(530.817, 15.218, 49.168, 31.485)
+
+[node name="Отменить" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=1030838799]
+anchors_preset = 0
+anchor_left = 0.8791209
+anchor_top = 0.2288136
+anchor_right = 0.9230769
+anchor_bottom = 0.7711864
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "undo"
+home = Rect2(642.198, 14.168, 32.11, 33.584)
+
+[node name="Повторить" type="Control" parent="Планшет горизонтально/Транспорт" unique_id=1399803868]
+anchors_preset = 0
+anchor_left = 0.9326923
+anchor_top = 0.2288136
+anchor_right = 0.9766484
+anchor_bottom = 0.7711864
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "redo"
+home = Rect2(681.332, 14.168, 32.11, 33.584)
+
+[node name="Файлы" type="Control" parent="Планшет горизонтально" unique_id=153178161]
+anchors_preset = 0
+offset_left = 740.5
+offset_right = 818.42
+offset_bottom = 61.92
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Файлы"
+slot = "btn-files"
+home = Rect2(740.5, 0, 77.92, 61.92)
+
+[node name="Превью" type="Control" parent="Планшет горизонтально" unique_id=1173041342]
+anchors_preset = 0
+offset_left = 828.42
+offset_right = 911.21
+offset_bottom = 61.92
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Превью"
+slot = "btn-preview"
+home = Rect2(828.42, 0, 82.79, 61.92)
+
+[node name="Экспорт" type="Control" parent="Планшет горизонтально" unique_id=422059064]
+anchors_preset = 0
+offset_left = 921.21
+offset_right = 1004.0
+offset_bottom = 61.92
+mouse_filter = 2
+script = ExtResource("2")
+kind = "Button"
+caption = "Экспорт"
+primary = true
+slot = "btn-export"
+home = Rect2(921.21, 0, 82.79, 61.92)
+
+[node name="Секвенсор" type="Control" parent="Планшет горизонтально" unique_id=368669022]
+anchors_preset = 0
+offset_top = 71.92
+offset_right = 1004.0
+offset_bottom = 698.0
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "score"
+home = Rect2(0, 71.92, 1004, 626.08)
+
+[node name="Заголовок" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=496188801]
+anchors_preset = 0
+anchor_left = 0.0159681
+anchor_top = 0.0184295
+anchor_right = 0.1417166
+anchor_bottom = 0.0697115
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "heading"
+home = Rect2(16.032, 11.538, 126.251, 32.107)
+
+[node name="Кисть" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=2056431058]
+anchors_preset = 0
+anchor_left = 0.1606786
+anchor_top = 0.0184295
+anchor_right = 0.1926148
+anchor_bottom = 0.0697115
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "pen"
+home = Rect2(161.321, 11.538, 32.064, 32.107)
+
+[node name="Выделение" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=55771724]
+anchors_preset = 0
+anchor_left = 0.1966068
+anchor_top = 0.0184295
+anchor_right = 0.2285429
+anchor_bottom = 0.0697115
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "select"
+home = Rect2(197.393, 11.538, 32.064, 32.107)
+
+[node name="Панорама" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=924743236]
+anchors_preset = 0
+anchor_left = 0.2325349
+anchor_top = 0.0184295
+anchor_right = 0.2644711
+anchor_bottom = 0.0697115
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "grab"
+home = Rect2(233.465, 11.538, 32.064, 32.107)
+
+[node name="Привязка" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=542591572]
+anchors_preset = 0
+anchor_left = 0.2804391
+anchor_top = 0.0200321
+anchor_right = 0.3872255
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "magnet"
+home = Rect2(281.561, 12.542, 107.214, 30.1)
+
+[node name="Деление сетки" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1354993523]
+anchors_preset = 0
+anchor_left = 0.3922156
+anchor_top = 0.0200321
+anchor_right = 0.4381238
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "division"
+home = Rect2(393.784, 12.542, 46.092, 30.1)
+
+[node name="Весь трек" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=178548705]
+anchors_preset = 0
+anchor_left = 0.9550898
+anchor_top = 0.0200321
+anchor_right = 0.9850299
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "fit"
+home = Rect2(958.91, 12.542, 30.06, 30.1)
+
+[node name="Приблизить" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1185503666]
+anchors_preset = 0
+anchor_left = 0.9191617
+anchor_top = 0.0200321
+anchor_right = 0.9491018
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "plus"
+home = Rect2(922.838, 12.542, 30.06, 30.1)
+
+[node name="Отдалить" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1130587933]
+anchors_preset = 0
+anchor_left = 0.8323353
+anchor_top = 0.0200321
+anchor_right = 0.8622754
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "minus"
+home = Rect2(835.665, 12.542, 30.06, 30.1)
+
+[node name="Поток" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1416731327]
+anchors_preset = 0
+anchor_left = 0.4461078
+anchor_top = 0.0200321
+anchor_right = 0.5409182
+anchor_bottom = 0.068109
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "view"
+home = Rect2(447.892, 12.542, 95.19, 30.1)
+
+[node name="Аудио" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1292627301]
+anchors_preset = 0
+anchor_top = 0.1378205
+anchor_right = 0.1157685
+anchor_bottom = 0.2498205
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "audio"
+home = Rect2(0, 86.287, 116.232, 70.121)
+
+[node name="Время и такты" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=49655937]
+anchors_preset = 0
+anchor_top = 0.088141
+anchor_right = 0.1157685
+anchor_bottom = 0.1378205
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "clockMode"
+home = Rect2(0, 55.183, 116.232, 31.103)
+
+[node name="Дорожка Вверх влево" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1986517388]
+anchors_preset = 0
+anchor_top = 0.2498205
+anchor_right = 0.1157685
+anchor_bottom = 0.3110256
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane0"
+home = Rect2(0, 156.408, 116.232, 38.319)
+
+[node name="Дорожка Вверх" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1489413688]
+anchors_preset = 0
+anchor_top = 0.3110256
+anchor_right = 0.1157685
+anchor_bottom = 0.3722308
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane1"
+home = Rect2(0, 194.727, 116.232, 38.319)
+
+[node name="Дорожка Вверх вправо" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1407702669]
+anchors_preset = 0
+anchor_top = 0.3722308
+anchor_right = 0.1157685
+anchor_bottom = 0.4334359
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane2"
+home = Rect2(0, 233.046, 116.232, 38.319)
+
+[node name="Дорожка Влево" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1705379478]
+anchors_preset = 0
+anchor_top = 0.4334359
+anchor_right = 0.1157685
+anchor_bottom = 0.494641
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane3"
+home = Rect2(0, 271.366, 116.232, 38.319)
+
+[node name="Дорожка Вправо" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1580734986]
+anchors_preset = 0
+anchor_top = 0.494641
+anchor_right = 0.1157685
+anchor_bottom = 0.5558462
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane4"
+home = Rect2(0, 309.685, 116.232, 38.319)
+
+[node name="Дорожка Вниз влево" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1883392440]
+anchors_preset = 0
+anchor_top = 0.5558462
+anchor_right = 0.1157685
+anchor_bottom = 0.6170513
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane5"
+home = Rect2(0, 348.004, 116.232, 38.319)
+
+[node name="Дорожка Вниз" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1264600809]
+anchors_preset = 0
+anchor_top = 0.6170513
+anchor_right = 0.1157685
+anchor_bottom = 0.6782564
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane6"
+home = Rect2(0, 386.323, 116.232, 38.319)
+
+[node name="Дорожка Вниз вправо" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1679008894]
+anchors_preset = 0
+anchor_top = 0.6782564
+anchor_right = 0.1157685
+anchor_bottom = 0.7394615
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane7"
+home = Rect2(0, 424.643, 116.232, 38.319)
+
+[node name="Дорожка Реверс" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=1274699570]
+anchors_preset = 0
+anchor_top = 0.7394615
+anchor_right = 0.1157685
+anchor_bottom = 0.8006667
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane8"
+home = Rect2(0, 462.962, 116.232, 38.319)
+
+[node name="Дорожка События" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=29309483]
+anchors_preset = 0
+anchor_top = 0.8006667
+anchor_right = 0.1157685
+anchor_bottom = 0.8618718
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane9"
+home = Rect2(0, 501.281, 116.232, 38.319)
+
+[node name="Дорожка Эффекты" type="Control" parent="Планшет горизонтально/Секвенсор" unique_id=372921527]
+anchors_preset = 0
+anchor_top = 0.8618718
+anchor_right = 0.1157685
+anchor_bottom = 0.9230769
+mouse_filter = 2
+script = ExtResource("2")
+kind = "phase"
+slot = "lane10"
+home = Rect2(0, 539.601, 116.232, 38.319)

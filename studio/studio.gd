@@ -8,6 +8,8 @@ extends "res://studio/roll.gd"
 const LOGO=preload("res://art/app.png")
 const PREFS="user://native-settings.json"
 const DRAFT="user://recovery.swmap"
+var work
+const NumInput=preload("res://studio/number_input.gd")
 var page="editor"
 var tab_fx=false
 var list_scroll:=0
@@ -25,6 +27,7 @@ var prefs={}
 var preview_rect:=Rect2()
 var sidebar:=Rect2()
 var open_sheet:PanelContainer
+var md=preload("res://mobile_material.gd").new(self)
 var sheet_back:ColorRect
 var fields={}
 var form_stack:VBoxContainer
@@ -58,6 +61,15 @@ var board
 var classic:=true
 var fixed_layout:=false
 var scene_layout=preload("res://studio/scene_layout.gd").new()
+var sheet_design=""
+var designs=preload("res://studio/design_layout.gd").new()
+
+@export_tool_button("Меню и диалоги · 2D","Window") var edit_dialogs=open_design.bind("Menus")
+@export_tool_button("Интерфейс PHASE · 2D","Control") var edit_phase=open_design.bind("PHASE")
+
+func open_design(scene):
+	if Engine.is_editor_hint():
+		Engine.get_singleton("EditorInterface").open_scene_from_path("res://ui/"+scene+".tscn")
 
 ## Положение курсора на примере Polar Orbit. Только для просмотра в Godot.
 @export_custom(PROPERTY_HINT_RANGE,"0,24,0.01,suffix:с",PROPERTY_USAGE_EDITOR)
@@ -93,6 +105,20 @@ func prepare_canvas_preview(view_size:Vector2):
 	time=preview_time
 	offset=maxf(0,time-view_size.x*0.32/zoom)
 
+func _get_tooltip(at_position:Vector2) -> String:
+	if not work or fixed_layout: return super._get_tooltip(at_position)
+	var item=target(at_position)
+	var id=item.get("id","")
+	var text=item.get("tip","")
+	if id in work.names:
+		if not text: text=work.names[id]
+		var key=work.bindings.get(id,"")
+		if key and not text.contains(key): text+="    "+key
+		if work.HELP.has(id): text+="\n"+work.HELP[id]
+	elif id=="object":
+		text+="\nAlt и перетаскивание создают копию. Ctrl отключает привязку."
+	return text
+
 func _ready():
 	scene_layout.attach(self)
 	setup_skin()
@@ -122,6 +148,7 @@ func _ready():
 		w.content_scale_factor=use_scale
 	clicks.setup(self)
 	load_prefs()
+	work=preload("res://studio/workbench.gd").new(self)
 	clicks.metro=prefs.get("metro")==true
 	clicks.notes=prefs.get("ticks")==true
 	if prefs.get("favorite") is Array:
@@ -144,6 +171,7 @@ func _ready():
 	restore_pending=not test_mode and FileAccess.file_exists(DRAFT)
 	example()
 	if restore_pending: call_deferred("recovery_prompt")
+	elif prefs.get("restore_session",true): work.versions.restore.call_deferred()
 
 func default_prefs():
 	return {"wide":PALETTE_DEFAULT.duplicate(),"compact":MOBILE_DEFAULT.duplicate(),"theme":0,"sound":0.45,"follow":true}
@@ -160,7 +188,7 @@ func load_prefs():
 			if old.get("classic") is bool: classic=old.classic
 			if old.get("follow") is bool: prefs.follow=old.follow
 			if fixed_layout and old.get("reduce_motion") is bool: prefs.reduce_motion=old.reduce_motion
-			for k in ["delay_ms","favorite","snap_mode","metro","ticks"]:
+			for k in ["delay_ms","favorite","snap_mode","metro","ticks","adaptive","keep_pitch","preview_paste","reduce_motion","restore_session","guides","show_density","show_issues","lead","ui_scale","bindings","pins","edit_defaults","sequence_step"]:
 				if old.has(k):prefs[k]=old[k]
 	volume=prefs.sound
 	follow=prefs.follow
@@ -187,6 +215,7 @@ func save_prefs():
 	prefs.follow=follow
 	if not test_mode and not Files.save_text(PREFS,JSON.stringify(prefs)): notify("Не удалось сохранить настройки")
 	accent=ACCENTS[int(prefs.theme)]
+	if fixed_layout and md.active_index!=int(prefs.theme): md.apply_palette()
 	vertical=profile().vertical
 	queue_redraw()
 
@@ -222,18 +251,27 @@ func _notification(what):
 	elif what==NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		if open_sheet: dismiss()
 		elif close_overlay(): return
+		elif work and work.focus:
+			work.focus=false
+			queue_redraw()
 		elif board.test_view: board.action("builder",null)
 		elif preview_large or page!="editor": action("editor")
 		else: _notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	elif what==NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
+		if work: work.versions.save_session()
 		pause()
 		if doc.dirty: write_draft()
 	elif what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if work: work.restore_tool()
 		dragging={}
 		active_touch=-1
 		queue_redraw()
 
 func _exit_tree():
+	if work:
+		work.versions.save_session()
+		if doc.dirty and not test_mode: work.versions.save("",false)
+		work.rhythm.shutdown()
 	if video: video.close()
 	if cutter: cutter.close()
 	if modules: modules.stop_all()
@@ -270,6 +308,7 @@ func loaded(path:String):
 	doc.dirty=false
 	saving_at=0
 	use_sound()
+	if work: work.loaded(path)
 	pending_reload=true
 	queue_redraw()
 
@@ -288,6 +327,7 @@ func use_sound():
 		audio_worker.start(Files.analyze.bind(from_audio),Thread.PRIORITY_LOW)
 
 func _changed():
+	if work: work.versions.diff=[]
 	pending_reload=true
 	if not has_sound: duration=maxf(60,doc.last_time+4)
 	if doc.dirty: saving_at=Time.get_ticks_msec()+1700
@@ -295,7 +335,9 @@ func _changed():
 
 func write_draft():
 	if test_mode or not doc.dirty: return true
-	if files.save(DRAFT,doc): return true
+	if files.save(DRAFT,doc):
+		work.versions.save_session()
+		return true
 	notify("Ошибка автосохранения")
 	return false
 
@@ -349,7 +391,8 @@ func playback():
 	if playing:
 		pause()
 		return
-	if time>=duration-0.002: seek_to(0)
+	if work.rhythm.looping() and time>=work.rhythm.end-0.002: seek_to(work.rhythm.start)
+	elif time>=duration-0.002: seek_to(0)
 	playing=true
 	clicks.advance(doc,time,volume)
 	if has_sound:
@@ -358,16 +401,20 @@ func playback():
 	queue_redraw()
 
 func _finished():
+	if playing and work.rhythm.looping():
+		seek_to(work.rhythm.start)
+		return
 	if playing:
 		playing=false
 		seek_to(duration,false)
 
 func _process(delta):
 	if Engine.is_editor_hint(): return
+	work.tick(delta)
 	cutter.tick()
 	video.tick()
 	modules.frame()
-	if classic: spectrum.tick(delta)
+	if classic: spectrum.tick(1.0 if prefs.get("reduce_motion",false) else delta)
 	if open_sheet and OS.has_feature("mobile"): resize_sheet()
 	var now=Time.get_ticks_msec()
 	if audio_worker and not audio_worker.is_alive():
@@ -393,6 +440,8 @@ func _process(delta):
 		if has_sound:
 			t=maxf(time,audio.get_playback_position()+(AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency())*rate)
 		time=minf(t,duration)
+		if work.rhythm.looping() and time>=work.rhythm.end:
+			seek_to(work.rhythm.start)
 		if clicks.metro or clicks.notes:
 			var ahead=rate*AudioServer.get_output_latency() if has_sound else 0.0
 			clicks.advance(doc,minf(time+ahead,duration),volume)
@@ -415,8 +464,20 @@ func _draw():
 	if doc.data.is_empty(): return
 	preview_rect=Rect2()
 	sidebar=Rect2()
+	if work.focus and page=="editor" and not preview_large and not board.working:
+		spectrum.nodes.visible=false
+		var top=work.overlay.focus_header()
+		var body_focus=Rect2(5,top,size.x-10,size.y-top-4)
+		if vertical or not classic: draw_roll(body_focus)
+		else: spectrum.timeline(body_focus)
+		work.overlay.draw()
+		update_preview()
+		modules.finish()
+		if notice_text!="": draw_notice(16,size.y-28)
+		return
 	if classic and not preview_large:
 		spectrum.begin()
+		work.overlay.draw()
 		modules.finish()
 		if notice_text!="": draw_notice(16,size.y-28)
 		return
@@ -433,6 +494,7 @@ func _draw():
 	else: draw_layout(body)
 	if compact and not slim: draw_tools()
 	if not compact: draw_status()
+	work.overlay.draw()
 	update_preview()
 	if notice_text!="": draw_notice(y,body.end.y)
 
@@ -766,8 +828,10 @@ func style(bg:Color,border=Color.TRANSPARENT,radius=9):
 	s.set_corner_radius_all(radius)
 	s.set_content_margin_all(10)
 	s.bg_color=bg
-	s.border_color=border
-	s.set_border_width_all(1)
+	# A transparent white border still bleeds into antialiased corners.
+	if border.a>0:
+		s.border_color=border
+		s.set_border_width_all(1)
 	return s
 
 func text_node(s:String,fs=14,col=TXT) -> Label:
@@ -792,6 +856,11 @@ func native_button(parent,title:String,action:Callable,primary=false) -> Button:
 	b.custom_minimum_size=Vector2(0,43 if compact else 39)
 	b.size_flags_horizontal=SIZE_EXPAND_FILL
 	b.clip_text=true
+	if fixed_layout:
+		md.decorate(b,"primary" if primary else "button")
+		parent.add_child(b)
+		b.pressed.connect(action)
+		return b
 	b.add_theme_font_size_override("font_size",14)
 	b.add_theme_font_override("font",font_bold)
 	b.add_theme_stylebox_override("normal",style(accent if primary else (spectrum.FIELD if classic else RAISED),Color.TRANSPARENT,20 if classic else 9))
@@ -804,6 +873,7 @@ func native_button(parent,title:String,action:Callable,primary=false) -> Button:
 	return b
 
 func dismiss():
+	if work: work.rhythm.closed()
 	if sheet_type=="dos":modules.dos.close()
 	if sheet_type=="record": pause()
 	if is_instance_valid(sheet_back):
@@ -820,15 +890,24 @@ func resize_sheet():
 	var available=size
 	if OS.has_feature("mobile"):
 		available.y=maxf(224,size.y-DisplayServer.virtual_keyboard_get_height()/use_scale)
-	var w=minf(510,available.x-16)
+	var w=minf(680 if sheet_type=="bigNote" and available.y<500 else 510,available.x-16)
 	var wanted=635.0
 	if is_instance_valid(form_stack) and form_stack.get_child_count():
 		wanted=form_stack.get_combined_minimum_size().y+120.0
 		if open_sheet.find_child("Confirm",true,false): wanted+=52
 		if sheet_error.visible: wanted+=42
-	var height=clampf(wanted,minf(250,available.y-18),minf(635,available.y-18))
-	open_sheet.size=Vector2(w,height)
-	open_sheet.position=Vector2((available.x-w)*0.5,(available.y-height)*0.5 if not compact else available.y-height-6)
+	# Keep the command tabs at the same height when switching categories.
+	var tabbed=sheet_type in ["mobileMenu","mobilePalette"]
+	if tabbed: wanted=660
+	var height=clampf(wanted,minf(250,available.y-18),minf(660 if tabbed else 635,available.y-18))
+	var rect=Rect2((available.x-w)*0.5,(available.y-height)*0.5 if not compact else available.y-height-6,w,height)
+	rect=designs.place(open_sheet,rect,available)
+	if sheet_type=="wheel" and not fixed_layout:
+		rect.size.x=minf(424,available.x-16)
+		rect.position.x=clampf(pointer.x-rect.size.x*0.5,8,available.x-rect.size.x-8)
+		rect.position.y=clampf(pointer.y-rect.size.y*0.5,8,available.y-rect.size.y-8)
+	open_sheet.size=rect.size
+	open_sheet.position=rect.position
 
 func reflow_sheet():
 	if is_instance_valid(open_sheet): resize_sheet()
@@ -836,12 +915,14 @@ func reflow_sheet():
 func sheet(title:String,action=Callable(),ok="Сохранить",kind=""):
 	dismiss()
 	sheet_type=kind
+	sheet_design=title
 	sheet_back=ColorRect.new()
 	sheet_back.color=Color(0.02,0.025,0.05,0.76)
 	add_child(sheet_back)
 	sheet_back.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	open_sheet=PanelContainer.new()
 	sheet_back.add_child(open_sheet)
+	designs.bind_sheet.call_deferred(self,open_sheet)
 	var panel_style=style(spectrum.SURF if classic else SURFACE,spectrum.LINE if classic else BORDER,24 if classic else 14)
 	panel_style.set_content_margin_all(13 if compact else 18)
 	open_sheet.add_theme_stylebox_override("panel",panel_style)
@@ -866,7 +947,8 @@ func sheet(title:String,action=Callable(),ok="Сохранить",kind=""):
 	sheet_error.visible=false
 	if action.is_valid():
 		var footer=stack(column,true)
-		native_button(footer,"Отмена",dismiss)
+		var cancel=native_button(footer,"Отмена",dismiss)
+		if fixed_layout: md.decorate(cancel,"cancel")
 		var submit=native_button(footer,ok,func():
 			if action.call()==true: dismiss()
 		,true)
@@ -887,6 +969,9 @@ func warn(s):
 	return false
 
 func info(text:String,c=DIM):
+	if fixed_layout and c==accent:
+		md.section(text)
+		return
 	form_stack.add_child(text_node(text,14,c))
 
 func entry(k:String,caption:String,val,where=null):
@@ -901,8 +986,11 @@ func entry(k:String,caption:String,val,where=null):
 	field.add_theme_stylebox_override("normal",style(spectrum.FIELD if classic else INSET,spectrum.LINE if classic else BORDER))
 	field.add_theme_stylebox_override("focus",style(Color.TRANSPARENT,accent))
 	field.max_length=65536 if k=="text" else maxi(512,field.text.length())
-	if val is float or val is int: field.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
+	if val is float or val is int:
+		NumInput.attach(field,val)
+		NumInput.slider(group.get_child(0),field)
 	group.add_child(field)
+	if fixed_layout: md.field(field)
 	fields[k]=field
 	return field
 
@@ -910,18 +998,21 @@ func val(k):
 	return fields[k].text if k=="text" else fields[k].text.strip_edges()
 
 func num(k):
-	var s=val(k).replace(",",".")
-	return s.to_float() if s.is_valid_float() and is_finite(s.to_float()) else NAN
+	return NumInput.read(val(k),fields[k].get_meta("base",0.0))
 
-func menu(title:String,action:Callable,strong=false,where=null):
+func menu(title:String,action:Callable,strong=false,where=null,icon="",opens=false):
 	var b=native_button(form_stack if where==null else where,title,func():
 		dismiss()
 		action.call()
 	,strong)
+	if fixed_layout and not (where is HBoxContainer) and not form_stack.has_meta("confirm_template"):
+		md.row_button(b,icon,opens,strong)
 	return b
 
 func confirm(title,body,yes,ok="Продолжить",cancel="Отмена"):
 	sheet(title)
+	sheet_design="Подтверждение"
+	form_stack.set_meta("confirm_template",true)
 	info(body)
 	menu(ok,yes,true)
 	menu(cancel,func(): pass)
@@ -936,10 +1027,10 @@ func protect(action:Callable):
 func file_dialog(mode:String):
 	if dialog.file_selected.get_connections():
 		for con in dialog.file_selected.get_connections(): dialog.file_selected.disconnect(con.callable)
-	var save=mode in ["export","cut","json","partSave","asmSave","layoutSave"]
+	var save=mode in ["patternSave","export","cut","json","partSave","asmSave","layoutSave"]
 	dialog.file_mode=FileDialog.FILE_MODE_SAVE_FILE if save else FileDialog.FILE_MODE_OPEN_FILE
-	var ext={"cut":"swmap","export":"swmap","json":"json","partSave":"swpart","asmSave":"swassembly","layoutSave":"swui"}
-	var masks={"video":"*.ogv,*.mp4,*.webm,*.mkv,*.avi" if OS.get_name()=="Windows" else "*.ogv","image":"*.png,*.jpg,*.jpeg,*.webp","open":"*.swmap,*.json,*.zip","audio":"*.mp3,*.ogg","partOpen":"*.swpart,*.swassembly","module":"*.swmodule","layoutOpen":"*.swui"}
+	var ext={"patternSave":"swpatterns","cut":"swmap","export":"swmap","json":"json","partSave":"swpart","asmSave":"swassembly","layoutSave":"swui"}
+	var masks={"patternOpen":"*.swpatterns","ghostOpen":"*.swmap,*.zip,*.json","video":"*.ogv,*.mp4,*.webm,*.mkv,*.avi" if OS.get_name()=="Windows" else "*.ogv","image":"*.png,*.jpg,*.jpeg,*.webp","open":"*.swmap,*.json,*.zip","audio":"*.mp3,*.ogg","partOpen":"*.swpart,*.swassembly","module":"*.swmodule","layoutOpen":"*.swui"}
 	dialog.title="Сохранить" if save else "Открыть"
 	dialog.filters=PackedStringArray(["*."+ext[mode] if save else masks[mode]])
 	dialog.current_file=(doc.data.title.validate_filename()+("-cut" if mode=="cut" else "")+"."+ext[mode]) if save else ""
@@ -947,12 +1038,18 @@ func file_dialog(mode:String):
 		if save:
 			if not path.begins_with("content://") and path.get_extension().to_lower()!=ext[mode]: path+="."+ext[mode]
 			save_path(path,mode)
+		elif mode=="patternOpen":
+			if work.ops.import_patterns(path): work.ops.library()
+		elif mode=="ghostOpen": work.versions.import_ghost(path)
 		elif mode=="image": board.add_image(path)
 		else: load_path(path)
 	,CONNECT_ONE_SHOT)
 	dialog.popup_centered_ratio(0.83)
 
 func save_path(path,mode):
+	if mode=="patternSave":
+		if work.ops.export_patterns(path): notify("Паттерны сохранены")
+		return
 	if mode=="cut":
 		cutter.start(path)
 		return
@@ -963,6 +1060,7 @@ func save_path(path,mode):
 		if mode=="export":
 			doc.dirty=false
 			path_now=path
+			work.versions.exported(path)
 			saving_at=0
 			if not test_mode and FileAccess.file_exists(DRAFT): DirAccess.remove_absolute(ProjectSettings.globalize_path(DRAFT))
 	else:
@@ -1040,19 +1138,25 @@ func load_path(path):
 
 func file_menu():
 	sheet("Файлы")
-	menu("Открыть карту   ·   .swmap / .json",func(): protect(func(): file_dialog("open")),true)
-	menu("Загрузить музыку   ·   MP3 / OGG",func(): file_dialog("audio"))
-	if has_sound: menu("Обрезать аудио и карту",cutter.form)
-	menu("Новая карта",func(): protect(new_chart))
-	menu("Пример   ·   Polar Orbit",func(): protect(example))
-	if FileAccess.file_exists(DRAFT): menu("Восстановить черновик",func(): protect(func(): load_path(DRAFT)))
-	menu("Локальные копии",slots_menu)
-	menu("Экспортировать .swmap",func(): file_dialog("export"))
-	menu("Сохранить chart.json без музыки",func(): file_dialog("json"))
-	menu("Параметры карты",project_form)
-	menu("Ритм · запись и привязка",rhythm)
-	menu("Добавить видео",file_dialog.bind("video"))
-	info("Можно перетащить файл в окно SWME. Подключение другой фонограммы очищает историю команд.")
+	menu("Недавние карты",work.versions.recent_menu)
+	menu("Версии и сравнение",work.versions.menu)
+	info("Карты",accent)
+	menu("Открыть карту",func(): protect(func(): file_dialog("open")),false,null,"folder",true)
+	menu("Новая карта",func(): protect(new_chart),false,null,"plus",true)
+	if FileAccess.file_exists(DRAFT): menu("Восстановить черновик",func(): protect(func(): load_path(DRAFT)),false,null,"undo",true)
+	menu("Локальные копии",slots_menu,false,null,"stack",true)
+	menu("Пример   ·   Polar Orbit",func(): protect(example),false,null,"play")
+	info("Экспорт",accent)
+	menu("Карта с музыкой   ·   .swmap",func(): file_dialog("export"),false,null,"export",true)
+	menu("Данные   ·   chart.json",func(): file_dialog("json"),false,null,"save",true)
+	info("Музыка и видео",accent)
+	menu("Загрузить музыку",func(): file_dialog("audio"),false,null,"music",true)
+	if has_sound: menu("Обрезать аудио и карту",cutter.form,false,null,"wave",true)
+	menu("Добавить видео",file_dialog.bind("video"),false,null,"screen",true)
+	info("Замена музыки очистит историю правок.")
+	info("Настройка карты",accent)
+	menu("Параметры карты",project_form,false,null,"inspect",true)
+	menu("Ритм · запись и привязка",rhythm,false,null,"roll",true)
 
 func new_chart():
 	files=Files.new()
@@ -1080,9 +1184,10 @@ func tempo_form(pts=[],focus=-1):
 	sheet("Карта темпа",func():
 		var result=tempo_read(entries)
 		if not result: return false
-		return doc.tempo(result)
+		return work.rhythm.tempo(result)
 	,"Применить","tempo")
-	info("Укажите время в секундах. Ноты сохранят свои позиции.")
+	info("Время в секундах. По умолчанию ноты сохраняют время.")
+	work.toggle("keepBeats","Перенести объекты по долям",false)
 	for i in entries.size():
 		var row=stack(form_stack,true)
 		entry("t"+str(i),"Время, с",entries[i].time,row)
@@ -1129,11 +1234,13 @@ func inspect_form():
 		sheet("Инспектор")
 		info("Коснитесь ноты или эффекта на таймлайне. Двойное нажатие откроет свойства.")
 		menu("Поставить на курсоре   ·   "+note_name(brush),func(): doc.add(brush,time))
-		if doc.clipboard: menu("Вставить на курсоре",func(): doc.paste(time))
+		if doc.clipboard: menu("Вставить на курсоре",work.run.bind("paste"))
 		return
 	var obj=doc.chosen[0]
 	var count=doc.chosen.size()
-	sheet(note_name(obj.type) if count==1 else "Выбрано · "+str(count),func():
+	var big=doc.selected_big_note()
+	var title=note_name(obj.type) if count==1 else "Выбрано · "+str(count)
+	sheet("Большая нота" if big else title,func():
 		var t=num("time")
 		if not (t>=0 and t<=86400): return warn("Недопустимая позиция")
 		if count>1:
@@ -1152,7 +1259,9 @@ func inspect_form():
 			patch.speed=num("speed")
 		return doc.edit(obj,patch)
 	)
-	entry("time","Позиция первого объекта, с" if count>1 else "Позиция, с",obj.time)
+	sheet_design="Несколько объектов" if count>1 else ("Нота" if obj.type in Core.DIRECTIONS else {"NOTE_SPEED":"Скорость ноты","TEXT":"Текст события","BG_COLOR":"Цвет сцены"}.get(obj.type,"Эффект"))
+	entry("time","Позиция первого объекта, с" if count>1 and not big else "Позиция, с",obj.time)
+	if big: menu("Изменить стрелки",action.bind("editBigNote"),false,null,"pen",true)
 	if count==1:
 		if Core.can_stretch(obj): entry("duration","Длительность, с",Core.length_of(obj))
 		if obj.type=="TEXT": entry("text","Текст",obj.get("text",""))
@@ -1162,10 +1271,12 @@ func inspect_form():
 	var line=stack(form_stack,true)
 	menu("Копировать",doc.copy_selection,false,line)
 	menu("Дублировать",duplicate_selected,false,line)
-	menu("Удалить выделение",doc.remove)
+	menu("Удалить выделение",work.run.bind("remove"))
+	menu("Другие действия с выделением",work.palette.bind("run","Выделение"))
 
 
 func pick(k):
+	if work: work.ops.remember(k)
 	brush=k
 	hand=false
 	if k in Core.FX: fx_tool=k
@@ -1173,6 +1284,9 @@ func pick(k):
 	queue_redraw()
 
 func palette_menu(replace=false):
+	if fixed_layout and not replace:
+		md.palette_pages(false)
+		return
 	sheet("Направление" if replace else "Палитра")
 	if not replace:
 		menu("Избранное…",favorite_menu)
@@ -1193,20 +1307,20 @@ func pick_replace(k,replace):
 
 func place_on_row(kind,point,exact):
 	var row=drop_row(point,track_index({"type":kind}))
-	if not doc.add(kind,at(point),exact,maxi(0,row)): notify(doc.message)
+	if not doc.add(kind,at(point),exact,maxi(0,row),work.ops.sampled): notify(doc.message)
 
 func rows_menu():
 	sheet("Ряды событий и FX")
-	menu("Разнести пересечения по рядам",doc.pack_rows,true)
+	menu("Разнести пересечения по рядам",doc.pack_rows,true,null,"stack")
 	for group in 2:
 		var count=doc.rows[group]
 		info(("События" if group==0 else "FX")+"   ·   "+str(count),accent)
-		if count<Core.MAX_ROWS: menu("Добавить ряд",doc.add_row.bind(group))
+		if count<Core.MAX_ROWS: menu("Добавить ряд",doc.add_row.bind(group),false,null,"plus")
 		var occupied={}
 		for item in doc.data.events:
 			if Core.group_of(item)==group: occupied[Core.row_of(item)]=true
 		for index in count:
-			if count>1 and index not in occupied: menu("Удалить пустой ряд "+str(index+1),doc.delete_row.bind(group,index))
+			if count>1 and index not in occupied: menu("Удалить пустой ряд "+str(index+1),doc.delete_row.bind(group,index),false,null,"trash")
 	info("Перетащите объект за центр в другой ряд его группы. В каждой группе до 8 рядов. Раскладка сохраняется в .swmap.")
 
 func jump_to_issue(obj):
@@ -1233,6 +1347,8 @@ func show_report():
 	info("Замечаний  ·  "+str(issues.size()) if issues else "Ошибок в структуре карты не обнаружено",GOLD if issues else MINT)
 	for i in mini(issues.size(),75): menu(issues[i].left(64),jump_to_issue.bind(items[i]))
 	if issues.size()>75: info("Показаны первые 75 замечаний")
+	menu("Проверка ритма и повторов",work.review.report)
+	menu("Плотность и сложность",work.review.graph)
 
 func toggle_look():
 	if modules.active: modules.leave()
@@ -1253,9 +1369,22 @@ func settings():
 		save_prefs()
 		return true
 	)
-	if not fixed_layout:
-		info("Вид редактора    ·    "+("Классический" if classic else "Постоянное превью"))
-		menu("Включить постоянное превью" if classic else "Вернуть классический вид",toggle_look)
+	if fixed_layout:
+		md.section("Тема оформления")
+		md.theme_picker()
+		md.section("Редактор")
+		md.switch_row("follow","Следить за курсором",follow)
+		md.switch_row("reduce_motion","Уменьшить анимацию",prefs.get("reduce_motion",false))
+		entry("volume","Громкость, %",roundi(volume*100))
+		md.section("Другие настройки")
+		menu("Команды и поиск",work.palette,false,null,"grid",true)
+		menu("Настройки работы",work.options,false,null,"settings",true)
+		menu("Запись и привязка к ритму",rhythm,false,null,"music",true)
+		menu("Ряды событий и эффектов",rows_menu,false,null,"stack",true)
+		menu("Как пользоваться жестами",guide,false,null,"hand",true)
+		return
+	info("Вид редактора    ·    "+("Классический" if classic else "Постоянное превью"))
+	menu("Включить постоянное превью" if classic else "Вернуть классический вид",toggle_look)
 	menu("Ритм · запись и привязка",rhythm)
 	menu("Ряды событий и FX",rows_menu)
 	menu("Краткий гид",guide)
@@ -1269,25 +1398,19 @@ func settings():
 	f.button_pressed=follow
 	form_stack.add_child(f)
 	fields.follow=f
-	if fixed_layout:
-		var motion=CheckButton.new()
-		motion.text="Уменьшить анимацию"
-		motion.custom_minimum_size.y=48
-		motion.button_pressed=prefs.get("reduce_motion",false)
-		form_stack.add_child(motion)
-		form_stack.move_child(motion,0)
-		fields.reduce_motion=motion
-		info("Проведите вверх до конца дорожек, чтобы открыть палитру. Превью открывается в меню. В горизонтальном режиме нажмите стрелку справа.")
-	else:
-		info("Пробел · пуск и пауза     Home · начало\nCtrl + Z / Y · история     Ctrl + S · экспорт\nCtrl + колесо · масштаб     Shift · выбор нескольких\nF6 · превью     Delete · удалить\nНа телефоне масштаб меняется двумя пальцами.")
+	info("Пробел · пуск и пауза     Home · начало\nCtrl + Z / Y · история     Ctrl + S · экспорт\nCtrl + колесо · масштаб     Shift · выбор нескольких\nF6 · превью     Delete · удалить\nНа телефоне масштаб меняется двумя пальцами.")
 
 func change_theme(i):
+	if i==prefs.theme: return
 	prefs.theme=i
+	# Repaint in place so scrolling, edits and focus survive a theme change.
 	save_prefs()
-	settings()
+	if not fixed_layout: settings()
 
 func more_menu():
 	sheet("Инструменты")
+	menu("Команды и поиск",work.palette,true)
+	menu("Быстрые команды",work.quick_panel)
 	if classic:
 		var tools=[
 			["palette","Палитра"],["preview","Превью"],
@@ -1328,6 +1451,7 @@ func part_editor(index=-1):
 			obj.at=t
 		return true
 	,"Экспорт" if creating else "Применить")
+	if not creating: sheet_design="Фрагмент"
 	if creating:
 		entry("project","Проект",doc.data.title)
 		entry("name","Название части","Фрагмент")
@@ -1392,8 +1516,8 @@ func apply_layout(u):
 		elif k=="wide": p.erase("slots")
 		var root_style=tree.get("style",{})
 		if root_style is Dictionary:
-			for i in ACCENTS.size():
-				if root_style.get("accent")=="#"+ACCENTS[i].to_html(false): draft.theme=i
+			var theme_id=theme_from_accent(root_style.get("accent"))
+			if theme_id>=0: draft.theme=theme_id
 	ui_checkpoint()
 	prefs=draft
 	save_prefs()
@@ -1434,6 +1558,7 @@ func layout_menu(section):
 			info("На телефоне палитра и превью располагаются по вертикали. В низком окне инструменты доступны через меню.")
 		"position":
 			sheet("Положение")
+			sheet_design="Положение колонок"
 			menu("Поменять верх и низ" if edit_variant=="compact" else "Поменять местами боковые панели",ui_toggle.bind("mirror"))
 			menu("Повернуть таймлайн",ui_toggle.bind("vertical"))
 		"props":
@@ -1451,6 +1576,7 @@ func layout_menu(section):
 			menu("Цвет интерфейса",settings)
 		"layout":
 			sheet("Макет")
+			sheet_design="Макет колонок"
 			if classic: menu("Полный конструктор",board.enter,true)
 			menu("Сохранить .swui",file_dialog.bind("layoutSave"))
 			menu("Открыть .swui",file_dialog.bind("layoutOpen"))
@@ -1466,6 +1592,7 @@ func open_package(id):
 
 func modules_menu():
 	sheet("Модули")
+	if modules.registry: sheet_design="Установленные модули"
 	var cover=TextureRect.new()
 	cover.texture=art.texture("phase-banner")
 	cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -1479,16 +1606,17 @@ func modules_menu():
 	if modules.requested in modules.registry: menu("Запрос доступа   ·   "+modules.requested,modules.grant.bind(modules.requested))
 	if modules.offered and modules.offered.id in modules.registry: menu("Предложенный макет",modules.open.bind(modules.offered.id,modules.offered.layout))
 	if "studio.phase" not in modules.registry:
-		menu("PHASE   ·   Установить и открыть",modules.install.bind(modules.ROOT+"PHASE.swmodule"),true)
+		menu("Установить PHASE",modules.install.bind(modules.ROOT+"PHASE.swmodule"),true,null,"phase",true)
 	for id in modules.registry:
 		var row=stack(form_stack,true)
 		menu(modules.registry[id].name+("   ·   выкл" if not modules.available(id) else ""),modules.open.bind(id),id=="studio.phase",row)
 		menu("Параметры",modules.config.bind(id),false,row)
-	menu("Установить .swmodule",file_dialog.bind("module"))
-	info("Встроенная библиотека")
+	menu("Установить .swmodule",file_dialog.bind("module"),false,null,"folder",true)
+	info("Встроенная библиотека",accent)
 	for pair in [["orbit","swme.orbit","Orbit"],["focus","sample.focus","Фокус"],["review","sample.review","Сводка"],["mirror","demo.mirror","Зеркало"],["tempo","example.tempo","Темп"],["youtube","demo.youtube","Внешняя ссылка"]]:
-		if pair[1] not in modules.registry: menu(pair[2],modules.install.bind(modules.ROOT+pair[0]+".swmodule"))
-	menu("Вернуть горизонтальный таймлайн" if vertical else "Вертикальный таймлайн",action.bind("turn"))
+		if pair[1] not in modules.registry: menu(pair[2],modules.install.bind(modules.ROOT+pair[0]+".swmodule"),false,null,"plus")
+	info("Расположение",accent)
+	menu("Горизонтальный таймлайн" if vertical else "Вертикальный таймлайн",action.bind("turn"),false,null,"turn")
 	if OS.get_name()=="Windows" and "demo.dos" not in modules.registry:menu("DOSBox",modules.install.bind(modules.ROOT+"dos.swmodule"))
 	if not doc.rules: menu("Зеркало   ·   только правило Core",ask_module.bind("res://examples/mirror.swmodule"))
 	info("SWME поддерживает локальные модули QuickJS. Сеть, внешние приложения и DOS не разрешены.")
@@ -1559,6 +1687,7 @@ func permit(n):
 		permit(n+1)
 		return false
 	,["Подтверждаю пакет","Подтверждаю права","Разрешить доступ"][n-1],"grant"+str(n))
+	sheet_design="Core · "+str(n)
 	info("ID модуля",DIM)
 	var tag=text_node(ticket.id,21,accent)
 	tag.name="ModuleID"
@@ -1584,6 +1713,15 @@ func duplicate_selected():
 	doc.paste(doc.time_at(doc.beat_at(t)+1.0/doc.division))
 
 func action(id:String,v=null):
+	if id in ["commands","focusMode","quickPanel","wheelMenu","patterns","clone","history","graph","pastePreview","locks","loop","marks","recordKeys","stretch","soft","similar","review","versions","bindKeys","options"]:
+		work.run(id)
+		return
+	if id=="workUndo":
+		if work.undo_rev==doc.revision: work.run("undo")
+		return
+	if id=="goMark":
+		seek_to(v)
+		return
 	if classic and board.action(id,v):
 		queue_redraw()
 		return
@@ -1638,6 +1776,7 @@ func action(id:String,v=null):
 			var values=[0.5,0.75,1.0,1.25,1.5,2.0]
 			rate=values[(values.find(rate)+1)%values.size()]
 			audio.pitch_scale=rate
+			work.rhythm.update_pitch()
 		"turn":
 			ui_checkpoint()
 			profile().vertical=not vertical
@@ -1645,7 +1784,11 @@ func action(id:String,v=null):
 			pan_to(maxf(0,time-0.5))
 		"undo","redo": doc.undo(id=="redo")
 		"zin","zout": magnify(1.26 if id=="zin" else 1.0/1.26,clampf(time,offset,offset+span()))
-		"division": doc.division=Core.DIVISIONS[(Core.DIVISIONS.find(doc.division)+1)%Core.DIVISIONS.size()]
+		"division":
+			if prefs.get("adaptive",false):
+				prefs.adaptive=false
+				save_prefs()
+			doc.division=Core.DIVISIONS[(Core.DIVISIONS.find(doc.division)+1)%Core.DIVISIONS.size()]
 		"grid": doc.snapping=not doc.snapping
 		"pen","multi","hand":
 			hand=id=="hand" and not hand
@@ -1657,7 +1800,7 @@ func action(id:String,v=null):
 			pick(v)
 			if not doc.add(brush,time): notify(doc.message)
 		"lane": pick(lane_name(v))
-		"remove": doc.remove()
+		"remove": work.run("remove")
 		"duplicate": duplicate_selected()
 		_:
 			if id.begins_with("pick"): pick(v)
@@ -1666,6 +1809,9 @@ func action(id:String,v=null):
 
 func _input(e):
 	if Engine.is_editor_hint(): return
+	if work and work.handle(e):
+		get_viewport().set_input_as_handled()
+		return
 	if sheet_type=="dos" and modules.dos.input(e):get_viewport().set_input_as_handled()
 
 func _unhandled_key_input(e:InputEvent):
@@ -1680,6 +1826,9 @@ func _unhandled_key_input(e:InputEvent):
 	if spectrum.editing(): return
 	if e.echo and e.keycode not in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]: return
 	var mod=e.ctrl_pressed or e.meta_pressed
+	if page=="editor" and e.keycode not in [KEY_ESCAPE,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_BACKSPACE,KEY_KP_ENTER]:
+		if mod and e.keycode==KEY_Z and e.shift_pressed: work.run("redo")
+		return
 	match e.keycode:
 		KEY_ESCAPE:
 			if close_overlay(): return
@@ -1702,7 +1851,7 @@ func _unhandled_key_input(e:InputEvent):
 				doc.shift(doc.time_at(doc.beat_at(t)+step)-t)
 			else: seek_to(doc.time_at(doc.beat_at(time)+step))
 		KEY_DELETE,KEY_BACKSPACE:
-			if page=="editor": doc.remove()
+			if page=="editor": work.run("remove")
 		KEY_ENTER,KEY_KP_ENTER:
 			if page=="editor": inspect_form()
 		KEY_Z,KEY_Y:
@@ -1767,7 +1916,11 @@ func _gui_input(e:InputEvent):
 					seek_to(at(e.position),false)
 					tempo_form()
 			return
-		if e.pressed: press(e.position,e.ctrl_pressed,e.shift_pressed,e.button_index==MOUSE_BUTTON_MIDDLE)
+		if e.pressed:
+			press(e.position,e.ctrl_pressed,e.shift_pressed,e.button_index==MOUSE_BUTTON_MIDDLE)
+			if e.alt_pressed and dragging.get("id")=="object":
+				dragging.clone=true
+				dragging.grip=""
 		else: release_at(e.position,e.ctrl_pressed)
 	elif e is InputEventMouseMotion: move_at(e.position,e.ctrl_pressed)
 	elif e is InputEventScreenTouch:
@@ -1817,11 +1970,18 @@ func press(p,ctrl=false,shift=false,middle=false):
 	match id:
 		"object":
 			var o=dragging.value
+			if work.ops.picking:
+				work.ops.sample(o)
+				dragging={}
+				return
+			if not doc.accepts(o):
+				dragging={}
+				return
 			if fixed_layout and (multi or shift) and doc.index_of(o)>=0:
 				# A hold on a selected item should keep the whole group.
 				dragging.toggle_off=true
 			elif multi or shift: doc.select(o,true)
-			elif doc.index_of(o)<0: doc.select(o)
+			elif doc.index_of(o)<0: doc.select_on_timeline(o)
 			dragging.grip=""
 			dragging.initial_duration=Core.length_of(o)
 			var d=dragging.initial_duration*zoom
@@ -1833,6 +1993,11 @@ func press(p,ctrl=false,shift=false,middle=false):
 					elif loc>d*0.5+4: dragging.grip="end"
 				elif loc<=edge: dragging.grip="start"
 				elif loc>=d-edge: dragging.grip="end"
+			if work.ops.clone_mode:
+				dragging.grip=""
+				dragging.clone=true
+			work.overlay.guide=-1
+			work.overlay.cached=[]
 			if doc.index_of(o)<0: dragging={}
 		"ruler","overview":
 			dragging.was_playing=playing
@@ -1885,7 +2050,7 @@ func move_at(p,ctrl=false):
 				var end=n.time+dragging.initial_duration
 				drag_delta=maxf(0.01-dragging.initial_duration,doc.snap(end+z,ctrl)-end)
 			else:
-				drag_delta=doc.snap(n.time+z,ctrl)-n.time
+				drag_delta=work.overlay.magnet(doc.snap(n.time+z,ctrl),ctrl,n)-n.time
 				if dragging.grip=="start": drag_delta=minf(dragging.initial_duration-0.01,drag_delta)
 				else:
 					dragging.row=drop_row(p,track_index(n)) if doc.chosen.size()==1 else -1
@@ -1912,7 +2077,9 @@ func release_at(p,ctrl=false):
 					match g.grip:
 						"start": doc.edit(n,{"time":n.time+drag_delta,"duration":g.initial_duration-drag_delta})
 						"end": doc.edit(n,{"duration":g.initial_duration+drag_delta})
-						_: doc.shift(drag_delta,g.get("row",-1))
+						_:
+							if g.get("clone",false): work.ops.clone_drag(drag_delta,g.get("row",-1))
+							else: doc.shift(drag_delta,g.get("row",-1))
 			elif g.get("toggle_off",false): doc.select(n,true)
 			elif not multi:
 				var key=n.type+str(n.time)
@@ -2000,6 +2167,9 @@ func guide():
 		info(item[0],accent)
 		info(item[1])
 func favorite_menu():
+	if fixed_layout:
+		md.palette_pages(true)
+		return
 	sheet("Избранное")
 	for k in Core.DIRECTIONS+Core.EVENTS+Core.FX: menu(("★  " if k in favorite else "")+note_name(k),toggle_favorite.bind(k),k in favorite)
 func toggle_favorite(k):
@@ -2018,15 +2188,22 @@ func rhythm():
 		doc.snap_mode=["grid","onset","grid-onset"][fields.mode.selected]
 		save_prefs()
 		return true)
-	menu("Записать ноты тапами",start_take,true)
-	menu("Определить BPM тапами",tap_form)
-	menu("Анализ ударов",attack_form)
+	menu("Запись направлений",work.rhythm.record,true)
+	menu("Калибровка задержки",work.rhythm.calibrate)
+	menu("Повтор A–B",work.rhythm.loop_menu)
+	menu("Записать ноты тапами",start_take,false,null,"hand",true)
+	menu("Определить BPM тапами",tap_form,false,null,"music",true)
+	menu("Анализ ударов",attack_form,false,null,"wave",true)
 	var choice=OptionButton.new()
 	for name in ["Сетка","Ближайшая атака","Сетка и атаки"]: choice.add_item(name)
 	choice.select(["grid","onset","grid-onset"].find(doc.snap_mode))
 	form_stack.add_child(choice)
+	if fixed_layout: md.decorate(choice,"row")
 	fields.mode=choice
 	for key in ["metro","ticks"]:
+		if fixed_layout:
+			md.switch_row(key,"Метроном" if key=="metro" else "Щелчки на нотах",clicks.metro if key=="metro" else clicks.notes)
+			continue
 		var opt=CheckBox.new()
 		opt.text="Метроном" if key=="metro" else "Щелчки на нотах"
 		opt.button_pressed=clicks.metro if key=="metro" else clicks.notes
@@ -2108,6 +2285,7 @@ func attack_form():
 	var choices=OptionButton.new()
 	for k in ["Все частоты","Kick · низкие","Snare · средние","Hi-hat · высокие"]:choices.add_item(k)
 	form_stack.add_child(choices)
+	if fixed_layout: md.decorate(choices,"row")
 	fields.band=choices
 	entry("interval","Минимальный интервал, мс",180)
 	info("Рисунок от курсора до конца анализа. Одной отменой можно убрать сгенерированные ноты.")

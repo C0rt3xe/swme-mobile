@@ -3,6 +3,7 @@ extends "res://studio/studio.gd"
 ## Phone and tablet entry point. Only the editor surface changes. The document,
 ## clock, preview, undo history and module host live in the shared studio.
 const Dock=preload("res://mobile_dock.gd")
+const BigNote=preload("res://studio/big_note.gd")
 var dock=Dock.new(self)
 var tray:=Rect2()
 var row_height:=44.0
@@ -17,6 +18,7 @@ var bar_height:=0.0
 var slots_seen:=[]
 var reveal_row:=-1
 var timeline_actions
+var last_sheet_close:=-1
 
 ## Размер холста только для просмотра в 2D. Реальные размеры задаёт устройство.
 @export_custom(PROPERTY_HINT_ENUM,"Размер сцены,Телефон 844 × 390,Планшет 768 × 1024,Планшет 1024 × 768",PROPERTY_USAGE_EDITOR)
@@ -43,6 +45,7 @@ func canvas_size() -> Vector2:
 func prepare_mobile_preview():
 	var view_size=canvas_size()
 	prepare_canvas_preview(view_size)
+	md.apply_palette()
 	landscape=view_size.x>view_size.y
 	track_scroll=INF if preview_page==1 else 0.0
 	dock.palette=preview_page==2
@@ -67,8 +70,14 @@ func _ready():
 	add_child(timeline_actions)
 	doc.changed.connect(_cancel_track_actions)
 
+func default_prefs():
+	var defaults=super.default_prefs()
+	defaults.theme=1
+	return defaults
+
 func load_prefs():
 	super.load_prefs()
+	md.apply_palette()
 	classic=true
 	for key in ["wide","compact"]: prefs[key].vertical=false
 
@@ -79,7 +88,7 @@ func note_name(k:String) -> String:
 func loaded(path:String):
 	super.loaded(path)
 	dock.reset_motion()
-	track_scroll=0.0
+	if not work or not work.versions.session.get("id")==doc.meta.get("swmeDocument"): track_scroll=0.0
 	slots_seen.clear()
 	reveal_row=-1
 	preview_large=false
@@ -177,11 +186,15 @@ func check_track_hold():
 	if held.get("was_playing",false) and not playing: playback()
 	return true
 
+func dismiss():
+	if is_instance_valid(open_sheet): last_sheet_close=Engine.get_process_frames()
+	super.dismiss()
+
 func sheet(title:String,callback=Callable(),ok="Сохранить",kind=""):
 	if timeline_actions: timeline_actions.close()
 	super.sheet(title,callback,ok,kind)
-	sheet_back.color=Color(0.01,0.05,0.05,0.68)
-	if prefs.get("reduce_motion",false): return
+	md.style_sheet()
+	if prefs.get("reduce_motion",false) or last_sheet_close==Engine.get_process_frames(): return
 	sheet_back.modulate.a=0
 	var entrance=sheet_back.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	entrance.tween_property(sheet_back,"modulate:a",1.0,0.135)
@@ -193,14 +206,6 @@ func draw_module_menu(top):
 	dock.menu_panel(Rect2((size.x-width)/2,top+4,width,size.y-top-8))
 	return true
 
-func style(bg:Color,border=Color.TRANSPARENT,radius=9):
-	if bg==SURFACE: bg=Dock.PANEL
-	elif bg==RAISED: bg=Color("173633")
-	elif bg==INSET: bg=Dock.WELL
-	elif bg==BORDER: bg=Dock.EDGE
-	if border==BORDER: border=Dock.EDGE
-	return super.style(bg,border,radius)
-
 func begin_layout():
 	var view=canvas_size()
 	var tablet=minf(view.x,view.y)>=600
@@ -209,7 +214,7 @@ func begin_layout():
 	if landscape:
 		device+="Wide"
 		design=Vector2(design.y,design.x)
-	scene_layout.begin(device if module_name=="" else "",view,design)
+	scene_layout.begin(device if module_name=="" and (not work or not work.focus) else "",view,design)
 
 func _draw():
 	if Engine.is_editor_hint():
@@ -219,11 +224,11 @@ func _draw():
 		if timeline_actions: timeline_actions.close()
 		super._draw()
 		return
-	accent=Dock.TEAL if prefs.theme==0 else ACCENTS[int(prefs.theme)]
+	accent=ACCENTS[int(prefs.theme)]
 	targets.clear()
 	if not dock.palette or page!="editor": spectrum.nodes.visible=false
 	if not Engine.is_editor_hint(): modules.finish()
-	draw_rect(Rect2(Vector2.ZERO,canvas_size()),Dock.BASE)
+	draw_rect(Rect2(Vector2.ZERO,canvas_size()),BG)
 	if doc.data.is_empty(): return
 	preview_rect=Rect2()
 	sidebar=Rect2()
@@ -234,7 +239,8 @@ func _draw():
 		begin_layout()
 		draw_tracks()
 		scene_layout.flush()
-		dock.overlays()
+		if work: work.overlay.draw()
+		if not work or not work.focus: dock.overlays()
 		scene_layout.finish()
 	if not Engine.is_editor_hint():
 		timeline_actions.follow_targets()
@@ -242,8 +248,14 @@ func _draw():
 	if notice_text!="" and not dock.drawer and not dock.palette:
 		# A brush hint must never obscure the row that just scrolled into view.
 		var rect=Rect2(dock.rail+12,ruler.get_center().y-20,size.x-dock.rail-24,40)
-		box(rect,Color("dffaf4"),16)
-		center(rect.grow(-4),notice_text,13,Dock.WELL,true)
+		box(rect,TXT,16)
+		center(rect.grow(-4),notice_text,13,INSET,true)
+
+func lane_color(i):
+	if not editing_tracks(): return super.lane_color(i)
+	if i<8: return spectrum.NOTE
+	if i<10: return spectrum.REV
+	return spectrum.EV if i==10 else spectrum.FX
 
 func row_region(index,lane):
 	if not editing_tracks(): return super.row_region(index,lane)
@@ -267,18 +279,28 @@ func show_track(index):
 	track_scroll=scroll_limit() if index==row_count()-1 else clampf(target,0,scroll_limit())
 
 func draw_tracks():
-	var top=dock.header()
+	var focused=work and work.focus
+	var top=0.0
+	if focused:
+		dock.rail=0
+		dock.floor_y=size.y
+		top=work.overlay.focus_header()
+	else: top=dock.header()
 	var width=canvas_size().x
 	var inset=0.0 if landscape else (14.0 if width>=350 else 8.0)
 	var edge=dock.rail+inset
 	var w=width-inset
 	var available=dock.floor_y-top
-	var tiny=available<370
+	# In portrait keep the tray and ruler compact on short phones. Basing
+	# their size on leftover space would spend the toolbar savings on chrome.
+	var screen_h=canvas_size().y
+	var tiny=available<370 if landscape else screen_h<640
+	var short_ruler=available<470 if landscape else screen_h<740
 	var left=edge+(40.0 if w<600 else 48.0)
-	var ruler_h=44.0 if tiny else (56.0 if available<470 else 68.0)
-	var shelf_h=0 if landscape else (54 if available<450 else 102)
+	var ruler_h=44.0 if tiny else (56.0 if short_ruler else 68.0)
+	var shelf_h=0 if landscape or focused else (54 if screen_h<720 else 102)
 	bar_height=40.0 if tiny else 46.0
-	var overview_h=36 if landscape or available>430 else 0
+	var overview_h=36 if landscape or screen_h>=704 else 0
 	var room=available-ruler_h-shelf_h-overview_h
 	if room-bar_height<80:
 		overview_h=0
@@ -312,31 +334,30 @@ func draw_tracks():
 	if playing and follow and dragging.is_empty():
 		offset=time-span()*0.35
 	offset=clampf(offset,0,maxf(0,duration-span()*0.8))
-	box(Rect2(edge,top,w-edge,ruler_h),Dock.WELL,10)
+	box(Rect2(edge,top,w-edge,ruler_h),INSET,10)
 	hit(ruler,"ruler",null,"Перемотка по волне")
 	var tempo=scene_layout.item("tempo",Rect2(edge,top,left-edge,ruler_h))
 	hit(tempo,"tempo",null,"Карта темпа")
 	center(Rect2(tempo.position+Vector2(0,3),Vector2(tempo.size.x,19)),str(doc.segment(time).bpm).trim_suffix(".0"),12,accent,true)
-	center(Rect2(tempo.position+Vector2(0,20),Vector2(tempo.size.x,17)),"BPM",10,Dock.MUTED,true)
-	draw_rect(Rect2(edge,plot.position.y,w-edge,plot.size.y),Color("111821"))
+	center(Rect2(tempo.position+Vector2(0,20),Vector2(tempo.size.x,17)),"BPM",10,DIM,true)
+	draw_rect(Rect2(edge,plot.position.y,w-edge,plot.size.y),INSET)
 	for index in row_count():
 		var r=row_region(index,row_height)
 		if not r.has_area(): continue
 		var kind=row_kind(index)
 		var mark=Rect2(edge,r.position.y,left-edge,r.size.y)
 		var band_rect=Rect2(edge,r.position.y,w-edge,r.size.y)
-		draw_rect(band_rect,Color("222b36") if index%2 else Color("111922"))
-		if kind>=10: draw_rect(band_rect,Color("253047") if kind==10 else Color("202b40"))
+		draw_rect(band_rect,INSET if index%2 else SURFACE)
+		if kind>=10: draw_rect(band_rect,SURFACE.lerp(spectrum.EV if kind==10 else spectrum.FX,0.12))
 		if r.size.y>=22:
 			if kind<10:
 				var d=minf(28,r.size.y-4)
-				box(Rect2(mark.get_center()-Vector2.ONE*d*0.5,Vector2.ONE*d),Color("522f49"),7)
-				arrow(mark.get_center(),kind,Color("f390bb"),16)
+				arrow(mark.get_center(),kind,spectrum.NOTE if kind<8 else spectrum.REV,minf(17,d))
 			else:
-				box(mark.grow(-4),Color("b8a8ff") if kind==11 else Color("9386ff"),11)
-				center(mark,("FX" if kind==11 else "EV")+str(index-lane_base(kind)+1),11,Color("141331"),true)
+				center(mark,("FX" if kind==11 else "EV")+str(index-lane_base(kind)+1),11,spectrum.FX if kind==11 else spectrum.EV,true)
 			hit(mark,"lane",kind,note_name(lane_name(kind)))
 		hit(r,"plot")
+		stroke(edge,r.end.y,w,r.end.y,Color(BORDER,0.44))
 	spectrum.timeline_grid(top,ruler_h,left,w,plot.end.y,plot.size.y)
 	spectrum.timeline_objects(row_height)
 	scroll_mark(track_view,track_scroll,row_count()*row_height+bar_height)
@@ -354,7 +375,7 @@ func draw_track_tools(edge,w):
 		w=track_bar.end.x
 	else:
 		scene_layout.panel("",track_bar)
-	draw_rect(track_bar,Dock.PANEL)
+	draw_rect(track_bar,SURFACE)
 	hit(track_bar,"trackTools")
 	var strip_h=track_bar.size.y
 	if strip_h<28: return
@@ -379,8 +400,8 @@ func draw_tray():
 	var y=tray.position.y
 	var w=tray.end.x
 	var compact_tray=tray.size.y<80
-	draw_rect(tray,Dock.PANEL)
-	stroke(origin,y,w,y,Dock.EDGE)
+	draw_rect(tray,SURFACE)
+	stroke(origin,y,w,y,BORDER)
 	if not compact_tray:
 		for i in 2:
 			var active=tab_fx==(i==0)
@@ -415,7 +436,7 @@ func draw_tray():
 		var r=full.intersection(clip)
 		if r.size.x<36: continue
 		var selected=key==(fx_tool if tab_fx else event_tool)
-		box(r,Dock.WELL.lerp(tint,0.14) if selected else Dock.WELL,12,Color(tint,0.62) if selected else Color.TRANSPARENT)
+		box(r,INSET.lerp(tint,0.14) if selected else INSET,12,Color(tint,0.62) if selected else Color.TRANSPARENT)
 		symbol(Vector2(r.position.x+18,y+22),"fx" if tab_fx else "event",tint,18)
 		if r.size.x>=80:
 			label(Rect2(r.position.x+32,y,r.size.x-38,44),spectrum.short_name(key),13,TXT,selected)
@@ -583,20 +604,25 @@ func action(id:String,v=null):
 		"rail": dock.tools=not dock.tools
 		"bar": dock.transport=not dock.transport
 		"take": start_take()
+		"bigNote","editBigNote":
+			dock.drawer=false
+			dock.palette=false
+			var t=doc.chosen[0].time if id=="editBigNote" and doc.selected_big_note() else doc.snap(time)
+			BigNote.new().open(self,t)
 		"toEnd":
 			pause()
 			seek_to(duration)
 		"selectAll":
-			var objects=doc.data.notes+doc.data.events
+			var objects=doc.all_items().filter(doc.accepts)
 			if doc.chosen.size()==objects.size(): doc.chosen.clear()
 			else: doc.chosen=objects
 			hand=false
 		"deleteMenu":
 			sheet("Удаление")
-			if doc.chosen: menu("Удалить выделенное · "+str(doc.chosen.size()),doc.remove,true)
+			if doc.chosen: menu("Удалить выделенное · "+str(doc.chosen.size()),doc.remove,true,null,"trash")
 			else: info("Сначала выберите объекты на таймлайне.")
-			menu("Выделить все объекты",action.bind("selectAll"))
-			menu("Выделить область",action.bind("multi"))
+			menu("Выделить все объекты",action.bind("selectAll"),false,null,"check")
+			menu("Выделить область",action.bind("multi"),false,null,"multi")
 		"catalog":
 			if board.working:
 				dock.close()
@@ -634,7 +660,7 @@ func action(id:String,v=null):
 			reveal_row=lane_base(11 if id=="fx" else 10)
 			super.action(id,v)
 		"copySelection": doc.copy_selection()
-		"pasteSelection": doc.paste(time)
+		"pasteSelection": work.run("paste")
 		"helpMobile": guide()
 		_: super.action(id,v)
 	queue_redraw()
@@ -644,39 +670,96 @@ func more_menu():
 		phase_tools()
 		return
 	sheet("Инструменты",Callable(),"","mobileMenu")
-	var items=[
-		["files","Файлы"],["export","Экспорт"],["preview","Превью"],["project","Карта"],["assembly","Сборка"],
-		["modules","Модули"],["settings","Настройки"],["palette","Палитра"],
-		["undo","Отменить"],["redo","Повторить"],["multi","Выделение"],["hand","Панорама"],
-		["duplicate","Дубликат"],["remove","Удалить"],["copySelection","Копировать"],["pasteSelection","Вставить"],
-		["grid","Привязка "+("вкл" if doc.snapping else "выкл")],["division","Шаг 1/"+str(doc.division)],
-		["tempo","Карта темпа"],["addBpm","+ BPM"],["zin","Приблизить"],["zout","Отдалить"],
-		["fitAll","Вся карта"],["rate","Скорость "+str(rate)+"×"],["rows","Дорожки"],["rhythm","Ритм"],
-		["audio","Музыка"],["generate","Генератор"],["report","Проверка"],["helpMobile","Жесты"]]
-	if doc.chosen: items.insert(6,["inspect","Изменить"])
-	else: items.insert(6,["sync","Сдвиг"])
-	var row
-	for i in items.size():
-		if i%2==0: row=stack(form_stack,true)
-		var id=items[i][0]
-		var b=menu(items[i][1],action.bind(id),id=="multi" and multi or id=="hand" and hand,row)
-		b.custom_minimum_size.y=48
-		b.name="Mobile_"+id
+	var pages=md.pages(["Карта","Правка","Ритм","Вид"])
+	var selected=not doc.chosen.is_empty()
+	var project=pages[0]
+	tool(project,"commands","Команды и поиск","grid",true)
+	tool(project,"quickPanel","Быстрые команды","stack",true)
+	md.section("Проект",project)
+	tool(project,"files","Файлы и черновики","folder",true)
+	tool(project,"project","Параметры карты","inspect",true)
+	tool(project,"assembly","Собрать карту из частей","stack",true)
+	md.section("Проверка и экспорт",project)
+	tool(project,"preview","Игровое превью","play",true)
+	tool(project,"report","Проверить карту","check",true)
+	tool(project,"export","Экспортировать .swmap","export",true)
+	md.section("Расширения",project)
+	tool(project,"modules","Модули","modules",true)
+
+	var edit=pages[1]
+	tool(edit,"bigNote","Большая нота","music",true)
+	if doc.selected_big_note(): tool(edit,"editBigNote","Изменить стрелки","pen",true)
+	tool(edit,"patterns","Паттерны","stack",true)
+	tool(edit,"clone","Тянуть копию","duplicate",false,work.ops.clone_mode)
+	tool(edit,"commands","Все команды","grid",true)
+	md.section("История",edit)
+	tool(edit,"undo","Отменить действие","undo").disabled=doc.history.is_empty()
+	tool(edit,"redo","Повторить действие","redo").disabled=doc.future.is_empty()
+	tool(edit,"history","История действий","undo",true)
+	md.section("Выделено объектов · "+str(doc.chosen.size()),edit)
+	tool(edit,"multi","Выделение рамкой","multi",false,multi)
+	tool(edit,"selectAll","Снять выделение" if selected and doc.chosen.size()==doc.data.notes.size()+doc.data.events.size() else "Выбрать всё","check")
+	tool(edit,"inspect","Свойства выделения","pen",true).disabled=not selected
+	tool(edit,"copySelection","Копировать","copy").disabled=not selected
+	tool(edit,"pasteSelection","Вставить на курсоре","paste").disabled=not doc.clipboard
+	tool(edit,"duplicate","Дублировать","duplicate").disabled=not selected
+	tool(edit,"remove","Удалить выделение","trash").disabled=not selected
+
+	tool(edit,"pastePreview","Предпросмотр вставки","paste",true).disabled=not doc.clipboard
+	tool(edit,"similar","Выбрать похожие","multi")
+	tool(edit,"stretch","Растянуть выделение","zoom",true)
+	tool(edit,"soft","Мягкая квантизация","grid",true)
+	var beat=pages[2]
+	tool(beat,"loop","Повтор A–B","play",true)
+	tool(beat,"recordKeys","Запись направлений","music",true)
+	tool(beat,"graph","График сложности","wave",true)
+	md.section("Музыка и темп",beat)
+	tool(beat,"audio","Загрузить музыку","music",true)
+	tool(beat,"tempo","Карта темпа","wave",true)
+	tool(beat,"addBpm","Смена BPM на курсоре","plus",true)
+	tool(beat,"rhythm","Запись и анализ ударов","roll",true)
+	md.section("Сетка и ноты",beat)
+	tool(beat,"sync","Сдвинуть начало сетки","start",true)
+	tool(beat,"grid","Привязка к сетке · "+("вкл" if doc.snapping else "выкл"),"grid",false,doc.snapping)
+	tool(beat,"division","Шаг сетки · 1/"+str(doc.division),"grid")
+	tool(beat,"generate","Генератор нот","fx",true)
+
+	var view=pages[3]
+	tool(view,"focusMode","Режим фокуса","screen")
+	tool(view,"marks","Закладки","stack",true)
+	tool(view,"locks","Блокировки","hand",true)
+	tool(view,"bindKeys","Горячие клавиши","grid",true)
+	md.section("Таймлайн",view)
+	tool(view,"rows","Ряды событий и эффектов","stack",true)
+	tool(view,"palette","Палитра объектов","event",true)
+	tool(view,"hand","Панорама","hand",false,hand)
+	tool(view,"zin","Приблизить","zoom")
+	tool(view,"zout","Отдалить","minus")
+	tool(view,"fitAll","Показать всю карту","screen")
+	tool(view,"rate","Скорость · "+str(rate).trim_suffix(".0")+"×","play")
+	md.section("Приложение",view)
+	tool(view,"settings","Темы и настройки","settings",true)
+	tool(view,"helpMobile","Жесты и управление","inspect",true)
+
+func tool(parent,id,title,icon,opens=false,active=false):
+	var b=menu(title,action.bind(id),active,parent,icon,opens)
+	b.name="Mobile_"+id
+	return b
 
 func phase_tools():
 	sheet("PHASE",Callable(),"","phaseTools")
-	menu("Превью",action.bind("preview"))
+	menu("Превью",action.bind("preview"),false,null,"screen",true)
 	if doc.chosen:
-		menu("Изменить выделенное",inspect_form,true)
+		menu("Изменить выделенное",inspect_form,true,null,"pen",true)
 		var row=stack(form_stack,true)
 		menu("Дубликат",duplicate_selected,false,row)
 		menu("Удалить",doc.remove,false,row)
 	for key in ["fxbrush","eventbrush"]:
 		var cfg=modules.registry["studio.phase"].get("settings",{}).get(key,{})
 		if cfg.get("type")=="enum":
-			menu("Эффекты" if key=="fxbrush" else "События",phase_palette.bind(key))
-	menu("Карта темпа",tempo_form)
-	menu("Параметры PHASE",modules.config.bind("studio.phase"))
+			menu("Эффекты" if key=="fxbrush" else "События",phase_palette.bind(key),false,null,"fx" if key=="fxbrush" else "event",true)
+	menu("Карта темпа",tempo_form,false,null,"wave",true)
+	menu("Параметры PHASE",modules.config.bind("studio.phase"),false,null,"settings",true)
 
 func phase_palette(key):
 	var id="studio.phase"
@@ -685,7 +768,7 @@ func phase_palette(key):
 	sheet("Эффекты" if key=="fxbrush" else "События")
 	for k in cfg.options:
 		if k in Core.FX or k in Core.EVENTS:
-			menu(note_name(k),phase_brush.bind(key,k),modules.options[id].get(key,cfg.default)==k)
+			menu(note_name(k),phase_brush.bind(key,k),modules.options[id].get(key,cfg.default)==k,null,"fx" if key=="fxbrush" else "event")
 
 func phase_brush(key,k):
 	var id="studio.phase"

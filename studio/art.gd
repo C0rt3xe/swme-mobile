@@ -5,7 +5,9 @@ var library={}
 func _init(app):
 	host=app
 	var brand=Image.new()
-	if brand.load_png_from_buffer(FileAccess.get_file_as_bytes("res://art/app.png"))==OK:
+	if OS.has_feature("template"):
+		library.swme=load("res://art/app.png")
+	elif brand.load_png_from_buffer(FileAccess.get_file_as_bytes("res://art/app.png"))==OK:
 		brand.generate_mipmaps()
 		library.swme=ImageTexture.create_from_image(brand)
 	for k in ["play","pause","start","back","undo","redo","folder","export","plus","minus","x","more","roll","stack","layout","modules","pen","hand","check","music","wave","inspect","pointer","zoom","screen","grid","fx","save","reset","settings","down","trash","turn","event","multi","radar","phase","phase-banner","swme-banner"]:

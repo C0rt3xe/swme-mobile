@@ -32,19 +32,23 @@ func _init(host):
 	name="TimelineActions"
 	hide()
 	mouse_filter=MOUSE_FILTER_STOP
+	hint=Label.new()
+	hint.hide()
+	hint.mouse_filter=MOUSE_FILTER_IGNORE
+	hint.add_theme_font_size_override("font_size",13)
+	add_child(hint)
+	refresh_palette()
+	set_process(false)
+
+func refresh_palette():
 	var surface=h.style(h.SURFACE,h.BORDER,14)
 	surface.set_content_margin_all(0)
 	surface.shadow_color=Color(0,0,0,0.38)
 	surface.shadow_size=9
 	surface.shadow_offset=Vector2(0,4)
 	add_theme_stylebox_override("panel",surface)
-	hint=Label.new()
-	hint.hide()
-	hint.mouse_filter=MOUSE_FILTER_IGNORE
-	hint.add_theme_font_size_override("font_size",13)
+	hint.add_theme_color_override("font_color",h.TXT)
 	hint.add_theme_stylebox_override("normal",h.style(h.RAISED,h.BORDER,9))
-	add_child(hint)
-	set_process(false)
 
 func close():
 	if not visible: return false
@@ -78,7 +82,7 @@ func open_at(hit,pos):
 		marker=hit.value
 	else:
 		item=hit.value
-		if h.doc.index_of(item)<0: h.doc.select(item)
+		if h.doc.index_of(item)<0: h.doc.select_on_timeline(item)
 		layers=[item]
 		layer_index=0
 		for other in h.targets:
@@ -153,6 +157,9 @@ func _icon(b,icon):
 	if h.art.library.has(icon):
 		b.draw_texture_rect(h.art.texture(icon),Rect2((mid-Vector2.ONE*side/2).round(),Vector2.ONE*side),false,color)
 		return
+	draw_glyph(b,icon,mid,side,color)
+
+func draw_glyph(b,icon,mid,side,color):
 	for path in (h.ICONS.copy if icon=="copy" else GLYPHS[icon]):
 		var pts=PackedVector2Array()
 		for i in range(0,path.size(),2): pts.append(mid+(Vector2(path[i],path[i+1])-Vector2.ONE*12)*side/22.0)
@@ -251,8 +258,9 @@ func _activate(id):
 		"copy": h.doc.copy_selection()
 		"duplicate": h.duplicate_selected()
 		"paste":
-			if not h.doc.paste(t): h.notify("Не удалось вставить выделение")
-		"remove": h.doc.remove()
+			if h.prefs.get("preview_paste",false): h.work.ops.operation("pastePreview",{"at":t})
+			elif not h.doc.paste(t): h.notify("Не удалось вставить выделение")
+		"remove": h.work.run("remove")
 		"earlier","later":
 			var step=(-1.0 if id=="earlier" else 1.0)/h.doc.division
 			var start=h.doc.chosen[0].time

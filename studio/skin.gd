@@ -1,19 +1,19 @@
 extends Control
 var art
-const BG=Color("040b1d")
-const SURFACE=Color("101a2a")
-const RAISED=Color("1c2b40")
-const INSET=Color("0a1424")
-const BORDER=Color("26364b")
-const TXT=Color("eef6ff")
-const DIM=Color("a6bad0")
+var BG=Color("040b1d")
+var SURFACE=Color("101a2a")
+var RAISED=Color("1c2b40")
+var INSET=Color("0a1424")
+var BORDER=Color("26364b")
+var TXT=Color("eef6ff")
+var DIM=Color("a6bad0")
 const MINT=Color("5ae0c4")
 const GOLD=Color("ffbd76")
 const PINK=Color("ff82a6")
 const SKY=Color("6ebeff")
-const DARK=Color("05203a")
+var DARK=Color("05203a")
 const THEMES=["Лёд","Лагуна","Персик","Роза"]
-const ACCENTS=[Color("7bdcff"),Color("58dec9"),Color("ffb781"),Color("ff92ba")]
+const ACCENTS=[Color("b5c9ee"),Color("9edbd3"),Color("ffd0b2"),Color("f1bfdf")]
 const ICONS={
 	"music":[[8,18,8,6,20,3,20,15],[8,18,6,16,3,17,2,20,5,21,8,20,8,18],[20,15,18,13,15,14,14,17,17,18,20,17,20,15]],
 	"inspect":[[3,3,21,3,21,21,3,21,3,3],[12,3,12,21],[6,7,8,7],[6,11,8,11]],
@@ -53,6 +53,12 @@ var hover:=""
 var compact:=false
 var slim:=false
 var boxes:Dictionary={}
+
+func theme_from_accent(value):
+	# Existing SWME.UI files store the accent rather than a theme ID.
+	for i in ACCENTS.size():
+		if value=="#"+ACCENTS[i].to_html(false): return i
+	return {"#68ddc7":1,"#ffb785":2,"#ffb0ce":3,"#a1d5c6":1,"#f6bb90":2,"#f2b8d2":3}.get(value,-1)
 
 func setup_skin():
 	font_normal=ThemeDB.fallback_font
@@ -132,21 +138,23 @@ func symbol(mid:Vector2,id:String,col=TXT,d=18.0):
 			for j in range(0,path.size(),2): pts.append(a+Vector2(path[j],path[j+1])*s)
 			draw_polyline(pts,col,clampf(d*0.08,1.0,1.65),true)
 
-func arrow(mid:Vector2,i:int,col:Color,d=16.0):
+func arrow(mid:Vector2,i:int,col:Color,d=16.0,canvas=self):
 	var weight=clampf(d*0.10,0.92,1.8)
 	if i>=8:
 		var dir=1.0 if i==8 else -1.0
 		var r=d*0.335
-		draw_arc(mid,r,PI*0.43 if i==8 else PI*0.03,PI*1.97 if i==8 else PI*1.57,20,col,weight,true)
+		# Mirror the arc along with the arrowhead for REVERSE_BACK.
+		var axis=0.0 if i==8 else PI
+		canvas.draw_arc(mid,r,axis+dir*PI*0.43,axis+dir*PI*1.97,20,col,weight,true)
 		var p=mid+Vector2(r*dir,0)
-		draw_colored_polygon(PackedVector2Array([p+Vector2(0,r*0.6),p+Vector2(-r*0.72,-r*0.28),p+Vector2(r*0.72,-r*0.28)]),col)
+		canvas.draw_colored_polygon(PackedVector2Array([p+Vector2(0,r*0.6),p+Vector2(-r*0.72,-r*0.28),p+Vector2(r*0.72,-r*0.28)]),col)
 		return
 	var v=Vector2.RIGHT.rotated([5,6,7,4,0,3,2,1][i]*PI/4)
 	var point=mid+v*d*0.43
 	var tip=mid+v*d*0.07
 	var side=v.orthogonal()*d*0.21
-	draw_line(mid-v*d*0.38,tip+v*0.5,col,weight,true)
-	draw_colored_polygon(PackedVector2Array([point,tip+side,tip-side]),col)
+	canvas.draw_line(mid-v*d*0.38,tip+v*0.5,col,weight,true)
+	canvas.draw_colored_polygon(PackedVector2Array([point,tip+side,tip-side]),col)
 
 func hit(r:Rect2,id:String,value=null,tip=""):
 	if r.has_area(): targets.append({"r":r,"id":id,"value":value,"tip":tip})

@@ -9,7 +9,7 @@ func restore_geometry():
 	if not Engine.is_editor_hint(): return
 	var destination=home
 	var panel=get_parent()
-	if panel.get_script()==get_script():
+	if panel.get_script()==get_script() and not (panel.get("kind")=="sheet"):
 		var ratio=panel.size/panel.home.size
 		destination=Rect2(home.position*ratio,home.size*ratio)
 	if destination.is_equal_approx(get_rect()): return

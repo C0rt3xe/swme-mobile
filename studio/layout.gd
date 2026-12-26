@@ -207,6 +207,7 @@ func editor():
 	if h.fixed_layout and h.draw_module_menu(top): return
 	var margin=5 if slim else 10
 	var rr=Rect2(margin,top+margin,w-margin*2,h.size.y-top-2*margin)
+	h.designs.begin_phase(h,rr,compact)
 	if low and parts.has("score") and parts.has("deck"):
 		var cur=parts.get(focus_panel,parts.score)
 		if rr.size.y>263:
@@ -220,6 +221,8 @@ func layout(n,r,editing,style):
 	var s=h.spectrum
 	var merged=style.merged(n.get("style",{}),true)
 	var id=n.id
+	if not editing and h.modules.active=="studio.phase" and n.type in ["module","action"]:
+		r=h.designs.phase_part(id,r)
 	boxes[id]=r
 	if n.type=="group":
 		var row=n.axis=="row"
@@ -845,6 +848,7 @@ func properties():
 		apply_edit()
 		return true
 	)
+	h.sheet_design="Параметры компонента"
 	h.entry("label","Текст" if n.type=="text" else "Заголовок",n.get("text",n.get("label","")))
 	if n.type in BINDINGS: action_box("binding","Связь",BINDINGS[n.type],n.get("bind",""))
 	if n.type=="command": h.menu("Править команду",command_form.bind(n))
@@ -1109,6 +1113,7 @@ func pick_destination():
 
 func pick_edge(id):
 	h.sheet("Положение · "+title(parts[id]))
+	h.sheet_design="Край панели"
 	for k in 4: h.menu(["Слева","Справа","Выше","Ниже"][k],relocate.bind(id,k))
 	if parts[id].type=="group": h.menu("Внутрь группы",relocate.bind(id,4))
 	elif not contains(parts[id],selection): h.menu("Поменять местами",relocate.bind(id,4))
